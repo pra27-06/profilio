@@ -1,37 +1,37 @@
 const express = require("express");
-
 const router = express.Router();
-
 const upload = require("../middleware/upload");
-
+const { authMiddleware, optionalAuthMiddleware } = require("../middleware/auth");
 const {
-
-    saveProfile,
-
-    getProfile
-
+  saveProfile,
+  getProfile,
+  getDiscover,
+  syncStats,
+  regenerateShareKey,
+  recordProfileView,
+  recordLinkClick,
 } = require("../controllers/profileController");
 
-// Save Profile
+function optionalUpload(req, res, next) {
+  if (req.is("multipart/form-data")) {
+    return upload.single("profileImage")(req, res, next);
+  }
+  return next();
+}
 
-router.post(
+// Save Profile & Connected App Actions (protected)
+router.post("/save", authMiddleware, optionalUpload, saveProfile);
+router.post("/sync-stats", authMiddleware, syncStats);
+router.post("/regenerate-share-key", authMiddleware, regenerateShareKey);
 
-    "/save",
+// Public opt-in creators list
+router.get("/discover", getDiscover);
 
-    upload.single("profileImage"),
+// Analytics
+router.post("/link/:id/click", recordLinkClick);
+router.post("/:username/view", recordProfileView);
 
-    saveProfile
-
-);
-
-// Public Profile
-
-router.get(
-
-    "/:username",
-
-    getProfile
-
-);
+// Profile (supports owner JWT, friend ?key=, or approved friend JWT)
+router.get("/:username", optionalAuthMiddleware, getProfile);
 
 module.exports = router;

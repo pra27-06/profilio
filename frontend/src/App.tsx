@@ -1,0 +1,37 @@
+import { Route, Switch } from "wouter";
+import { AuthProvider } from "@/lib/auth";
+import { ThemeProvider } from "@/lib/theme";
+import { ToastProvider } from "@/components/toast";
+import Home from "@/pages/home";
+import Login from "@/pages/login";
+import Register from "@/pages/register";
+import GoogleCallback from "@/pages/google-callback";
+import Dashboard from "@/pages/dashboard";
+import Preview from "@/pages/preview";
+import Settings from "@/pages/settings";
+import PublicProfile from "@/pages/public-profile";
+import SampleProfile from "@/pages/sample-profile";
+import NotFound from "@/pages/not-found";
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/login" component={Login} />
+            <Route path="/register" component={Register} />
+            <Route path="/google-callback" component={GoogleCallback} />
+            <Route path="/dashboard" component={Dashboard} />
+            <Route path="/preview" component={Preview} />
+            <Route path="/settings" component={Settings} />
+            <Route path="/sample/:username" component={SampleProfile} />
+            <Route path="/p/:username" component={PublicProfile} />
+            <Route component={NotFound} />
+          </Switch>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}

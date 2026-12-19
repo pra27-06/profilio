@@ -1,186 +1,303 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const User = require("../models/userModel");
+const crypto = require("crypto");
+const db = require("../config/database");
+const User = require("../models/usermodel");
+const { JWT_SECRET } = require("../middleware/auth");
+
+function signToken(user) {
+  return jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
+    expiresIn: "7d",
+  });
+}
+
+function getGoogleRedirectUri(req) {
+  const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
+  const host = req.headers["x-forwarded-host"] || req.get("host");
+  return process.env.GOOGLE_REDIRECT_URI || `${proto}://${host}/api/auth/google/callback`;
+}
 
 // ================= REGISTER =================
-
 const register = async (req, res) => {
+  try {
+    const username = (req.body.username || "").trim();
+    const password = req.body.password || "";
+    const isPrivate = req.body.isPrivate ? 1 : 0;
+    const showInDiscover = !isPrivate && req.body.showInDiscover ? 1 : 0;
 
-    try {
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Please fill all fields",
+      });
+    }
 
-        const { username, password } = req.body;
+    if (username.length < 3 || username.length > 30 || !/^[a-zA-Z0-9_.-]+$/.test(username)) {
+      return res.status(400).json({
+        success: false,
+        message: "Username must be 3-30 characters (letters, numbers, _, ., -)",
+      });
+    }
 
-        if (!username || !password) {
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters",
+      });
+    }
+
+    User.findUserByUsername(username, async (err, user) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Database Error" });
+      }
+
+      if (user) {
+        return res.status(409).json({
+          success: false,
+          message: "Username already exists",
+        });
+      }
+
+      const hash = await bcrypt.hash(password, 10);
+      const shareKey = crypto.randomBytes(10).toString("hex");
+
+      db.run(
+        `INSERT INTO users (username, password, isPrivate, showInDiscover, shareKey) VALUES (?, ?, ?, ?, ?)`,
+        [username, hash, isPrivate, showInDiscover, shareKey],
+        (createErr) => {
+          if (createErr) {
+            console.error(createErr);
+            return res.status(500).json({
+              success: false,
+              message: "Unable to create account",
+            });
+          }
+
+          User.findUserByUsername(username, (findErr, createdUser) => {
+            if (findErr || !createdUser) {
+              return res.json({ success: true, message: "Registration Successful" });
+            }
 
             return res.json({
-                success: false,
-                message: "Please fill all fields"
+              success: true,
+              message: "Registration Successful",
+              token: signToken(createdUser),
+              username: createdUser.username,
             });
-
+          });
         }
-
-        User.findUserByUsername(username, async (err, user) => {
-
-            if (err) {
-
-                console.error(err);
-
-                return res.status(500).json({
-                    success: false,
-                    message: "Database Error"
-                });
-
-            }
-
-            if (user) {
-
-                return res.json({
-                    success: false,
-                    message: "Username already exists"
-                });
-
-            }
-
-            const hash = await bcrypt.hash(password, 10);
-
-            User.createUser(username, hash, (err) => {
-
-                if (err) {
-
-                    console.error(err);
-
-                    return res.status(500).json({
-                        success: false,
-                        message: "Unable to create account"
-                    });
-
-                }
-
-                return res.json({
-                    success: true,
-                    message: "Registration Successful"
-                });
-
-            });
-
-        });
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-
-    }
-
+      );
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
 };
 
 // ================= LOGIN =================
-
 const login = (req, res) => {
+  try {
+    const username = (req.body.username || "").trim();
+    const password = req.body.password || "";
+    const isPrivate = req.body.isPrivate ? 1 : 0;
+    const showInDiscover = !isPrivate && req.body.showInDiscover ? 1 : 0;
 
-    try {
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Please fill all fields",
+      });
+    }
 
-        const { username, password } = req.body;
+    User.findUserByUsername(username, async (err, user) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Database Error" });
+      }
 
-        if (!username || !password) {
+      if (!user) {
+        return res.status(401).json({
+          success: false,
+          message: "User not found",
+        });
+      }
 
-            return res.json({
-                success: false,
-                message: "Please fill all fields"
-            });
+      if (!user.password) {
+        return res.status(401).json({
+          success: false,
+          message: "This account signs in with Google. Click 'Continue with Google' below.",
+        });
+      }
 
+      const match = await bcrypt.compare(password, user.password);
+
+      if (!match) {
+        return res.status(401).json({
+          success: false,
+          message: "Wrong Password",
+        });
+      }
+
+      return res.json({
+        success: true,
+        message: "Login Successful",
+        token: signToken(user),
+        username: user.username,
+      });
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Server Error" });
+  }
+};
+
+// ================= GOOGLE OAUTH =================
+const googleStatus = (req, res) => {
+  const configured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  res.json({
+    configured,
+    callbackUrl: getGoogleRedirectUri(req),
+  });
+};
+
+const googleStart = (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    return res.redirect("/login?google_setup=1");
+  }
+
+  const redirectUri = getGoogleRedirectUri(req);
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    prompt: "select_account",
+  });
+
+  return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+};
+
+const googleCallback = async (req, res) => {
+  const code = req.query.code;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+  if (!code || !clientId || !clientSecret) {
+    return res.redirect("/login?google_error=missing_code");
+  }
+
+  try {
+    const redirectUri = getGoogleRedirectUri(req);
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: "authorization_code",
+      }),
+    });
+
+    const tokenData = await tokenRes.json();
+    if (!tokenData.access_token) {
+      return res.redirect("/login?google_error=token_exchange");
+    }
+
+    const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const profile = await userInfoRes.json();
+
+    if (!profile.sub) {
+      return res.redirect("/login?google_error=userinfo");
+    }
+
+    const googleId = String(profile.sub);
+    const email = String(profile.email || "");
+    const displayName = String(profile.name || "");
+    const picture = String(profile.picture || "");
+
+    db.get(
+      "SELECT * FROM users WHERE googleId = ? OR (email IS NOT NULL AND email != '' AND email = ?)",
+      [googleId, email],
+      (err, existingUser) => {
+        if (err) {
+          console.error(err);
+          return res.redirect("/login?google_error=db");
         }
 
-        User.findUserByUsername(username, async (err, user) => {
+        if (existingUser) {
+          db.run(
+            "UPDATE users SET googleId = COALESCE(googleId, ?), email = COALESCE(NULLIF(email, ''), ?) WHERE id = ?",
+            [googleId, email, existingUser.id],
+            () => {
+              const token = signToken(existingUser);
+              return res.redirect(
+                `/google-callback#token=${encodeURIComponent(token)}&username=${encodeURIComponent(
+                  existingUser.username
+                )}`
+              );
+            }
+          );
+          return;
+        }
 
-            if (err) {
+        const rawBase = (email.split("@")[0] || displayName || "user")
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, "");
+        const base = rawBase.length >= 3 ? rawBase.slice(0, 20) : `user${rawBase}`;
 
-                console.error(err);
+        const tryCreate = (attempt) => {
+          const candidate =
+            attempt === 0 ? base : `${base.slice(0, 16)}_${Math.floor(1000 + Math.random() * 9000)}`;
 
-                return res.status(500).json({
-                    success: false,
-                    message: "Database Error"
-                });
-
+          db.get("SELECT id FROM users WHERE username = ?", [candidate], (checkErr, taken) => {
+            if (checkErr) {
+              return res.redirect("/login?google_error=db");
+            }
+            if (taken && attempt < 6) {
+              return tryCreate(attempt + 1);
             }
 
-            if (!user) {
-
-                return res.json({
-                    success: false,
-                    message: "User not found"
-                });
-
-            }
-
-            const match = await bcrypt.compare(password, user.password);
-
-            if (!match) {
-
-                return res.json({
-                    success: false,
-                    message: "Wrong Password"
-                });
-
-            }
-
-            const token = jwt.sign(
-
-                {
-                    id: user.id,
-                    username: user.username
-                },
-
-                process.env.JWT_SECRET || "profilio_secret",
-
-                {
-                    expiresIn: "7d"
+            const newShareKey = crypto.randomBytes(10).toString("hex");
+            db.run(
+              `INSERT INTO users (username, password, googleId, email, name, profileImage, shareKey) VALUES (?, '', ?, ?, ?, ?, ?)`,
+              [candidate, googleId, email, displayName, picture, newShareKey],
+              function (insertErr) {
+                if (insertErr) {
+                  console.error(insertErr);
+                  return res.redirect("/login?google_error=create");
                 }
-
+                const newUser = { id: this.lastID, username: candidate };
+                const token = signToken(newUser);
+                return res.redirect(
+                  `/google-callback#token=${encodeURIComponent(token)}&username=${encodeURIComponent(
+                    candidate
+                  )}`
+                );
+              }
             );
+          });
+        };
 
-            return res.json({
-
-                success: true,
-
-                message: "Login Successful",
-
-                token,
-
-                username: user.username
-
-            });
-
-        });
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-
-            success: false,
-
-            message: "Server Error"
-
-        });
-
-    }
-
+        tryCreate(0);
+      }
+    );
+  } catch (error) {
+    console.error("Google OAuth Error:", error);
+    return res.redirect("/login?google_error=oauth");
+  }
 };
 
 module.exports = {
-
-    register,
-
-    login
-
+  register,
+  login,
+  googleStatus,
+  googleStart,
+  googleCallback,
 };

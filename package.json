@@ -1,4 +1,14 @@
 {
+  "name": "profilio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Profilio - Cute Linktree-style Personal Link Hub",
+  "scripts": {
+    "dev:backend": "node backend/server.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "node backend/server.js"
+  },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.0",
     "multer": "^2.2.0",
