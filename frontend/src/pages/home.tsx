@@ -90,6 +90,8 @@ const RIBBON_ITEMS = [
   "Beautiful Personalization",
 ];
 
+const THEME_FLOW_ORDER = Object.keys(PAGE_THEMES) as PageThemeKey[];
+
 export default function Home() {
   const { isAuthenticated, username } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -99,6 +101,7 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [claimName, setClaimName] = useState("");
   const [demoTheme, setDemoTheme] = useState<PageThemeKey>("lavender");
+  const [autoFlowThemes, setAutoFlowThemes] = useState(true);
   const [demoLinks, setDemoLinks] = useState<ProfileLinkItem[]>(ALICE_DEMO_LINKS);
   const [copiedDemoId, setCopiedDemoId] = useState<string | null>(null);
   const [sparkleKey, setSparkleKey] = useState(0);
@@ -117,6 +120,24 @@ export default function Home() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!autoFlowThemes) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const id = setInterval(() => {
+      setDemoTheme((prev) => {
+        const idx = THEME_FLOW_ORDER.indexOf(prev);
+        return THEME_FLOW_ORDER[(idx + 1) % THEME_FLOW_ORDER.length];
+      });
+    }, 3800);
+    return () => clearInterval(id);
+  }, [autoFlowThemes]);
+
+  const handleManualThemeSelect = (nextTheme: PageThemeKey) => {
+    setAutoFlowThemes(false);
+    setDemoTheme(nextTheme);
+  };
 
   useEffect(() => {
     fetch("/api/profile/discover")
@@ -400,13 +421,15 @@ export default function Home() {
             <div className="lg:col-span-6">
               <AlicePhone3D
                 demoTheme={demoTheme}
-                onSelectTheme={setDemoTheme}
+                onSelectTheme={handleManualThemeSelect}
                 demoLinks={demoLinks}
                 onMoveLink={moveDemoLink}
                 onDragReorder={dragReorderDemo}
                 onCopyLink={copyDemoLink}
                 onCopyAll={copyAllDemo}
                 copiedDemoId={copiedDemoId}
+                autoFlow={autoFlowThemes}
+                onToggleAutoFlow={() => setAutoFlowThemes((v) => !v)}
               />
             </div>
           </div>
@@ -433,7 +456,7 @@ export default function Home() {
         {/* SECTION 2 & 3: Enchanted Waving Dori Character + Unfolding 3D Storybook & Ten Kingdoms */}
         <MagicDoriStory
           activeTheme={demoTheme}
-          onSelectTheme={setDemoTheme}
+          onSelectTheme={handleManualThemeSelect}
           isAuthenticated={isAuthenticated}
           onCopyAllDemo={copyAllDemo}
         />

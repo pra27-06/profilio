@@ -144,26 +144,12 @@ export function MagicDoriStory({
       setActiveChapter((prev) => {
         const idx = CHAPTERS.findIndex((c) => c.key === prev);
         const next = CHAPTERS[(idx + 1) % CHAPTERS.length];
-        if (next.key === "themes") {
-          onSelectTheme("anime");
-        }
         return next.key;
       });
       setClickBurstKey((k) => k + 1);
     }, 5000);
     return () => clearInterval(id);
-  }, [autoPlay, onSelectTheme]);
-
-  useEffect(() => {
-    if (!autoPlay || activeChapter !== "themes") return;
-    const t = setTimeout(() => {
-      const idx = ALL_TEN_THEMES.indexOf(activeTheme);
-      const nextTheme = ALL_TEN_THEMES[(idx + 1) % 4];
-      onSelectTheme(nextTheme);
-      setClickBurstKey((k) => k + 1);
-    }, 2400);
-    return () => clearTimeout(t);
-  }, [autoPlay, activeChapter, activeTheme, onSelectTheme]);
+  }, [autoPlay]);
 
   const pickChapter = (key: ChapterKey) => {
     setAutoPlay(false);

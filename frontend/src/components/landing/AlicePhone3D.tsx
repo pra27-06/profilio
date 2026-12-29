@@ -8,6 +8,8 @@ import {
   Eye,
   GripVertical,
   Lock,
+  Pause,
+  Play,
   ShieldCheck,
 } from "lucide-react";
 import { PlatformIcon } from "@/components/platform-icon";
@@ -23,6 +25,8 @@ interface AlicePhone3DProps {
   onCopyLink: (item: ProfileLinkItem) => void;
   onCopyAll: () => void;
   copiedDemoId: string | null;
+  autoFlow?: boolean;
+  onToggleAutoFlow?: () => void;
 }
 
 const CONTEXT_GROUPS: { key: LinkGroupKey; label: string }[] = [
@@ -42,6 +46,8 @@ export function AlicePhone3D({
   onCopyLink,
   onCopyAll,
   copiedDemoId,
+  autoFlow = true,
+  onToggleAutoFlow,
 }: AlicePhone3DProps) {
   const [previewPrivate, setPreviewPrivate] = useState(false);
   const [activeGroup, setActiveGroup] = useState<LinkGroupKey>("all");
@@ -94,6 +100,27 @@ export function AlicePhone3D({
             );
           })}
         </div>
+
+        {onToggleAutoFlow && (
+          <button
+            type="button"
+            onClick={onToggleAutoFlow}
+            title={autoFlow ? "Pause continuous theme flow" : "Play continuous theme flow"}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold border backdrop-blur-xl shadow-sm transition-all cursor-pointer bg-white/85 text-[#65508D] border-white/80 dark:bg-[#272044]/85 dark:text-[#E9C77B] dark:border-[#BBA8FF]/30 hover:scale-105"
+          >
+            {autoFlow ? (
+              <>
+                <Pause className="h-3 w-3" />
+                <span>Flowing</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3" />
+                <span>Flow</span>
+              </>
+            )}
+          </button>
+        )}
 
         <button
           type="button"
