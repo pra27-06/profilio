@@ -2,8 +2,25 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 
-const pgConnectionString =
-  process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL || "";
+function findPostgresConnectionString() {
+  const explicit =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.NEON_DATABASE_URL ||
+    process.env.STORAGE_DATABASE_URL ||
+    process.env.STORAGE_POSTGRES_URL ||
+    "";
+  if (explicit) return explicit;
+  const dynamicKey = Object.keys(process.env).find(
+    (k) =>
+      /(DATABASE_URL|POSTGRES_URL|POSTGRESQL_URL)$/i.test(k) &&
+      /^postgres(ql)?:\/\//i.test(String(process.env[k] || ""))
+  );
+  return dynamicKey ? String(process.env[dynamicKey] || "") : "";
+}
+
+const pgConnectionString = findPostgresConnectionString();
 const isPostgres = Boolean(pgConnectionString);
 
 const PG_CAMEL_MAP = {

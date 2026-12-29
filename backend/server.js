@@ -44,7 +44,14 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/vault", vaultRoutes);
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", db: db.mode || (db.isPostgres ? "postgres" : "sqlite") });
+  const dbEnvKeys = Object.keys(process.env).filter((k) =>
+    /(DATABASE_URL|POSTGRES_URL|POSTGRESQL_URL|NEON_)/i.test(k)
+  );
+  res.json({
+    status: "ok",
+    db: db.mode || (db.isPostgres ? "postgres" : "sqlite"),
+    dbEnvKeys,
+  });
 });
 
 // Serve built React frontend locally (Vercel serves frontend/dist via CDN)
