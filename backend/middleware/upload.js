@@ -1,7 +1,7 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const { v4: uuid } = require("uuid");
+const { randomUUID } = require("crypto");
 
 const uploadDir = process.env.VERCEL
   ? "/tmp/uploads"
@@ -16,7 +16,7 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname || "");
-    cb(null, uuid() + ext);
+    cb(null, randomUUID() + ext);
   },
 });
 
