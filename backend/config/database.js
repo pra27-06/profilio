@@ -1,7 +1,10 @@
 const path = require("path");
+const fs = require("fs");
 const crypto = require("crypto");
 
-const isPostgres = Boolean(process.env.DATABASE_URL);
+const pgConnectionString =
+  process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL || "";
+const isPostgres = Boolean(pgConnectionString);
 
 const PG_CAMEL_MAP = {
   userid: "userId",
@@ -58,11 +61,11 @@ let dbImpl;
 if (isPostgres) {
   const { Pool } = require("pg");
   const useSsl =
-    !/localhost|127\.0\.0\.1/i.test(process.env.DATABASE_URL) &&
+    !/localhost|127\.0\.0\.1/i.test(pgConnectionString) &&
     process.env.PGSSLMODE !== "disable";
 
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: pgConnectionString,
     ssl: useSsl ? { rejectUnauthorized: false } : false,
   });
 
@@ -229,8 +232,15 @@ if (isPostgres) {
   };
 } else {
   const sqlite3 = require("sqlite3").verbose();
+  const sqlitePath = process.env.VERCEL
+    ? "/tmp/profilio.db"
+    : path.join(__dirname, "../database/profilio.db");
+  fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
+  if (process.env.VERCEL) {
+    console.warn("⚠️ Using temporary /tmp SQLite on Vercel — connect Neon Postgres (DATABASE_URL) for permanent storage.");
+  }
   const sqliteDb = new sqlite3.Database(
-    path.join(__dirname, "../database/profilio.db"),
+    sqlitePath,
     (err) => {
       if (err) {
         console.error("❌ SQLite Error:", err.message);

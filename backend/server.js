@@ -16,7 +16,9 @@ const profileRoutes = require("./routes/profileRoutes");
 const vaultRoutes = require("./routes/vaultRoutes");
 
 // Ensure uploads directory exists
-const uploadsDir = path.join(__dirname, "uploads");
+const uploadsDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -45,21 +47,26 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Serve built React frontend if available
-const frontendDist = path.join(__dirname, "../frontend/dist");
-if (fs.existsSync(frontendDist)) {
-  app.use(express.static(frontendDist));
-  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
-    res.sendFile(path.join(frontendDist, "index.html"));
-  });
-} else {
-  app.get("/", (_req, res) => {
-    res.send("🚀 Profilio Backend Running — build frontend with `npm run build`");
+// Serve built React frontend locally (Vercel serves frontend/dist via CDN)
+if (!process.env.VERCEL) {
+  const frontendDist = path.join(__dirname, "../frontend/dist");
+  if (fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
+    app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
+      res.sendFile(path.join(frontendDist, "index.html"));
+    });
+  } else {
+    app.get("/", (_req, res) => {
+      res.send("🚀 Profilio Backend Running — build frontend with `npm run build`");
+    });
+  }
+}
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`✅ Profilio running on http://localhost:${PORT}`);
   });
 }
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`✅ Profilio running on http://localhost:${PORT}`);
-});
+module.exports = app;
