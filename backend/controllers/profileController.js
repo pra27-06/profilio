@@ -1092,6 +1092,70 @@ const exportMyData = async (req, res) => {
   }
 };
 
+// ==========================
+// INSTANT ACCOUNT PRIVACY UPDATE (Public <-> Private)
+// ==========================
+const updatePrivacy = async (req, res) => {
+  try {
+    const username = req.user?.username;
+    if (!username) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const user = await db.queryOne("SELECT * FROM users WHERE username = ?", [username]);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const privateVal =
+      req.body.isPrivate !== undefined
+        ? req.body.isPrivate === true || req.body.isPrivate === 1 || req.body.isPrivate === "1"
+          ? 1
+          : 0
+        : user.isPrivate
+        ? 1
+        : 0;
+
+    const rawDiscover =
+      req.body.showInDiscover !== undefined
+        ? req.body.showInDiscover === true ||
+          req.body.showInDiscover === 1 ||
+          req.body.showInDiscover === "1"
+        : Boolean(user.showInDiscover);
+    const discoverVal = !privateVal && rawDiscover ? 1 : 0;
+
+    const cleanAllowed =
+      req.body.allowedViewers !== undefined
+        ? String(req.body.allowedViewers || "")
+            .split(",")
+            .map((s) => s.trim().replace(/^@/, "").toLowerCase())
+            .filter(Boolean)
+            .join(", ")
+        : String(user.allowedViewers || "");
+
+    const shareKey = user.shareKey || crypto.randomBytes(10).toString("hex");
+
+    await db.execute(
+      `UPDATE users SET isPrivate = ?, showInDiscover = ?, allowedViewers = ?, shareKey = ? WHERE id = ?`,
+      [privateVal, discoverVal, cleanAllowed, shareKey, user.id]
+    );
+
+    return res.json({
+      success: true,
+      privacy: {
+        isPrivate: Boolean(privateVal),
+        showInDiscover: Boolean(discoverVal),
+        allowedViewers: cleanAllowed,
+        shareKey,
+        shareKeyExpiresAt: user.shareKeyExpiresAt || "",
+      },
+    });
+  } catch (err) {
+    console.error("updatePrivacy error:", err);
+    return res.status(500).json({ success: false, message: "Could not update privacy setting" });
+  }
+};
+
 module.exports = {
   saveProfile,
   getProfile,
@@ -1101,6 +1165,7 @@ module.exports = {
   checkLinksHealth,
   getMyAnalytics,
   exportMyData,
+  updatePrivacy,
   recordProfileView,
   recordLinkClick,
   recordLinkCopy,

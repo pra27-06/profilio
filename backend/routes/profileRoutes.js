@@ -11,6 +11,7 @@ const {
   checkLinksHealth,
   getMyAnalytics,
   exportMyData,
+  updatePrivacy,
   recordProfileView,
   recordLinkClick,
   recordLinkCopy,
@@ -25,6 +26,7 @@ function optionalUpload(req, res, next) {
 
 // Protected owner actions
 router.post("/save", authMiddleware, optionalUpload, saveProfile);
+router.patch("/privacy", authMiddleware, updatePrivacy);
 router.post("/sync-stats", authMiddleware, syncStats);
 router.post("/regenerate-share-key", authMiddleware, regenerateShareKey);
 router.post("/check-links", authMiddleware, checkLinksHealth);

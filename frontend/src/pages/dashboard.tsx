@@ -643,13 +643,49 @@ export default function Dashboard() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={async () => {
+                      const nextPrivate = !profile.isPrivate;
+                      const nextDiscover = nextPrivate ? false : profile.showInDiscover;
                       setProfile((prev) => ({
                         ...prev,
-                        isPrivate: !prev.isPrivate,
-                        showInDiscover: !prev.isPrivate ? false : prev.showInDiscover,
-                      }))
-                    }
+                        isPrivate: nextPrivate,
+                        showInDiscover: nextDiscover,
+                      }));
+                      if (token) {
+                        try {
+                          const res = await fetch("/api/profile/privacy", {
+                            method: "PATCH",
+                            headers: {
+                              "Content-Type": "application/json",
+                              Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({
+                              isPrivate: nextPrivate,
+                              showInDiscover: nextDiscover,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (res.ok && data.success && data.privacy) {
+                            setProfile((prev) => ({
+                              ...prev,
+                              isPrivate: Boolean(data.privacy.isPrivate),
+                              showInDiscover: Boolean(data.privacy.showInDiscover),
+                              shareKey: data.privacy.shareKey || prev.shareKey,
+                            }));
+                            toast({
+                              title: nextPrivate
+                                ? "Switched to Private Account 🔒"
+                                : "Switched to Public Account 🌍",
+                              description: nextPrivate
+                                ? "Only you & invited friends can view."
+                                : "Anyone with your URL can view.",
+                            });
+                          }
+                        } catch {
+                          // Will still persist on Save Changes
+                        }
+                      }
+                    }}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
                       profile.isPrivate
                         ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700"

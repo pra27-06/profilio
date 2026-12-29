@@ -168,6 +168,7 @@ const googleStart = (req, res) => {
     return res.redirect("/login?google_setup=1");
   }
 
+  const isPrivate = req.query.isPrivate === "1" || req.query.isPrivate === "true";
   const redirectUri = getGoogleRedirectUri(req);
   const params = new URLSearchParams({
     client_id: clientId,
@@ -175,6 +176,7 @@ const googleStart = (req, res) => {
     response_type: "code",
     scope: "openid email profile",
     prompt: "select_account",
+    state: isPrivate ? "private" : "public",
   });
 
   return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
@@ -182,6 +184,7 @@ const googleStart = (req, res) => {
 
 const googleCallback = async (req, res) => {
   const code = req.query.code;
+  const isPrivateFromState = req.query.state === "private" ? 1 : 0;
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
@@ -266,8 +269,8 @@ const googleCallback = async (req, res) => {
 
             const newShareKey = crypto.randomBytes(10).toString("hex");
             db.run(
-              `INSERT INTO users (username, password, googleId, email, name, profileImage, shareKey) VALUES (?, '', ?, ?, ?, ?, ?)`,
-              [candidate, googleId, email, displayName, picture, newShareKey],
+              `INSERT INTO users (username, password, googleId, email, name, profileImage, isPrivate, showInDiscover, shareKey) VALUES (?, '', ?, ?, ?, ?, ?, 0, ?)`,
+              [candidate, googleId, email, displayName, picture, isPrivateFromState, newShareKey],
               function (insertErr) {
                 if (insertErr) {
                   console.error(insertErr);

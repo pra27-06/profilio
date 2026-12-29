@@ -1,5 +1,5 @@
-import { Monitor, Moon, Sun, LogOut, Copy, Check, Download, Trash2, ShieldCheck, Loader2, FolderLock, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { Monitor, Moon, Sun, LogOut, Copy, Check, Download, Trash2, ShieldCheck, Loader2, FolderLock, ArrowRight, Globe, Lock, RefreshCw, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { AppLayout } from "@/components/layout";
 import { useTheme } from "@/lib/theme";
@@ -15,13 +15,137 @@ export default function Settings() {
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // Account Privacy state
+  const [privacyLoading, setPrivacyLoading] = useState(true);
+  const [privacySaving, setPrivacySaving] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [showInDiscover, setShowInDiscover] = useState(false);
+  const [shareKey, setShareKey] = useState("");
+  const [shareKeyExpiresAt, setShareKeyExpiresAt] = useState("");
+  const [allowedViewers, setAllowedViewers] = useState("");
+  const [expiryHours, setExpiryHours] = useState<number>(0);
+  const [copiedFriend, setCopiedFriend] = useState(false);
+
+  useEffect(() => {
+    if (!username || !token) return;
+    setPrivacyLoading(true);
+    fetch(`/api/profile/${encodeURIComponent(username)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.profile) {
+          setIsPrivate(Boolean(data.profile.isPrivate));
+          setShowInDiscover(Boolean(data.profile.showInDiscover));
+          setShareKey(data.profile.shareKey || "");
+          setShareKeyExpiresAt(data.profile.shareKeyExpiresAt || "");
+          setAllowedViewers(data.profile.allowedViewers || "");
+        }
+      })
+      .catch(() => {
+        // Non-blocking
+      })
+      .finally(() => setPrivacyLoading(false));
+  }, [username, token]);
+
+  const applyPrivacyUpdate = async (patch: {
+    isPrivate?: boolean;
+    showInDiscover?: boolean;
+    allowedViewers?: string;
+  }) => {
+    if (!token) return;
+    setPrivacySaving(true);
+    try {
+      const res = await fetch("/api/profile/privacy", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.privacy) {
+        toast({
+          title: "Could not update privacy",
+          description: data.message || "Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+      setIsPrivate(Boolean(data.privacy.isPrivate));
+      setShowInDiscover(Boolean(data.privacy.showInDiscover));
+      setShareKey(data.privacy.shareKey || shareKey);
+      setShareKeyExpiresAt(data.privacy.shareKeyExpiresAt || "");
+      setAllowedViewers(data.privacy.allowedViewers || "");
+      toast({
+        title: data.privacy.isPrivate
+          ? "Switched to Private Account 🔒"
+          : "Switched to Public Account 🌍",
+        description: data.privacy.isPrivate
+          ? "Only you and invited friends can open your page."
+          : "Anyone with your Profilio URL can view and copy your links.",
+      });
+    } catch {
+      toast({
+        title: "Privacy update error",
+        description: "Could not reach the server.",
+        variant: "destructive",
+      });
+    } finally {
+      setPrivacySaving(false);
+    }
+  };
+
+  const handleRotateFriendLink = async () => {
+    if (!token) return;
+    setPrivacySaving(true);
+    try {
+      const res = await fetch("/api/profile/regenerate-share-key", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ expiresInHours: expiryHours }),
+      });
+      const data = await res.json();
+      if (data.success && data.shareKey) {
+        setShareKey(data.shareKey);
+        setShareKeyExpiresAt(data.shareKeyExpiresAt || "");
+        toast({
+          title: "New friend invite link ready!",
+          description: data.shareKeyExpiresAt
+            ? `Expires ${new Date(data.shareKeyExpiresAt).toLocaleString()}`
+            : "Never expires until rotated.",
+        });
+      }
+    } catch {
+      toast({ title: "Could not rotate friend link", variant: "destructive" });
+    } finally {
+      setPrivacySaving(false);
+    }
+  };
+
   const publicUrl = `${window.location.origin}/p/${username}`;
+  const friendShareUrl = shareKey ? `${publicUrl}?key=${encodeURIComponent(shareKey)}` : publicUrl;
+  const activeShareUrl = isPrivate ? friendShareUrl : publicUrl;
 
   const copyUrl = async () => {
-    await navigator.clipboard.writeText(publicUrl);
+    await navigator.clipboard.writeText(activeShareUrl);
     setCopied(true);
-    toast({ title: "Public Link copied!", description: publicUrl });
+    toast({
+      title: isPrivate ? "Private Friend Link copied!" : "Public Link copied!",
+      description: activeShareUrl,
+    });
     setTimeout(() => setCopied(false), 1600);
+  };
+
+  const copyFriendInvite = async () => {
+    await navigator.clipboard.writeText(friendShareUrl);
+    setCopiedFriend(true);
+    toast({ title: "Secret Friend Link copied! 🔒", description: friendShareUrl });
+    setTimeout(() => setCopiedFriend(false), 1600);
   };
 
   const handleExportData = async () => {
@@ -105,9 +229,190 @@ export default function Settings() {
         <div>
           <h1 className="text-3xl font-black tracking-tight">Settings</h1>
           <p className="text-sm text-muted-foreground font-medium mt-1">
-            Customize your studio appearance and manage your account.
+            Control your account privacy, studio appearance, and personal data.
           </p>
         </div>
+
+        {/* Account Privacy (Public <-> Private Conversion) */}
+        <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black flex items-center gap-2">
+                {isPrivate ? (
+                  <Lock className="h-5 w-5 text-amber-500" />
+                ) : (
+                  <Globe className="h-5 w-5 text-emerald-500" />
+                )}
+                <span>Account Privacy</span>
+              </h2>
+              <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                Switch between Public and Private anytime—changes save immediately.
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
+                isPrivate
+                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+              }`}
+            >
+              {privacyLoading ? "Checking..." : isPrivate ? "Private (Friends Only)" : "Public Account"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button
+              type="button"
+              disabled={privacySaving || privacyLoading}
+              onClick={() => applyPrivacyUpdate({ isPrivate: false })}
+              className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer disabled:opacity-60 ${
+                !isPrivate
+                  ? "border-emerald-500 bg-emerald-500/8 shadow-xs"
+                  : "border-border bg-background hover:bg-muted/50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-black">
+                  <Globe className="h-4 w-4 text-emerald-500" />
+                  <span>Public Account</span>
+                </div>
+                {!isPrivate && (
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white">
+                    Active
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                Anyone with your URL can open your Linktree, follow badges, and copy links.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={privacySaving || privacyLoading}
+              onClick={() => applyPrivacyUpdate({ isPrivate: true, showInDiscover: false })}
+              className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer disabled:opacity-60 ${
+                isPrivate
+                  ? "border-amber-500 bg-amber-500/10 shadow-xs"
+                  : "border-border bg-background hover:bg-muted/50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-black">
+                  <Lock className="h-4 w-4 text-amber-500" />
+                  <span>Private Account</span>
+                </div>
+                {isPrivate && (
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                    Active
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                Hidden from public visitors and Discover. Only you and invited friends can open it.
+              </p>
+            </button>
+          </div>
+
+          {!isPrivate ? (
+            <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border bg-secondary/40 cursor-pointer">
+              <div>
+                <p className="text-xs font-black">List in &ldquo;See Other People&rdquo; (Discover)</p>
+                <p className="text-[11px] text-muted-foreground font-medium">
+                  Allow other visitors on the homepage to discover your public profile.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={showInDiscover}
+                disabled={privacySaving}
+                onChange={(e) =>
+                  applyPrivacyUpdate({ isPrivate: false, showInDiscover: e.target.checked })
+                }
+                className="rounded accent-violet-600 w-4 h-4 shrink-0"
+              />
+            </label>
+          ) : (
+            <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/50 bg-amber-50/75 dark:bg-amber-950/25 p-4 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-black text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5" />
+                    <span>Secret Friend Invite Link</span>
+                  </p>
+                  <p className="text-[11px] text-amber-800/80 dark:text-amber-200/75 font-medium mt-0.5">
+                    {shareKeyExpiresAt
+                      ? `Expires: ${new Date(shareKeyExpiresAt).toLocaleString()}`
+                      : "Active until you click New Link."}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={expiryHours}
+                    onChange={(e) => setExpiryHours(Number(e.target.value))}
+                    aria-label="Friend invite link expiration"
+                    className="h-8 px-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/90 dark:bg-black/40 text-[11px] font-bold"
+                  >
+                    <option value={0}>No expiry</option>
+                    <option value={24}>24 hours</option>
+                    <option value={168}>7 days</option>
+                    <option value={720}>30 days</option>
+                  </select>
+                  <button
+                    type="button"
+                    disabled={privacySaving}
+                    onClick={handleRotateFriendLink}
+                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/85 dark:bg-black/30 text-[11px] font-extrabold hover:bg-white cursor-pointer"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    <span>New Link</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={friendShareUrl}
+                  className="flex-1 h-9 px-3 rounded-xl border bg-white/90 dark:bg-black/40 text-xs font-mono truncate"
+                />
+                <button
+                  type="button"
+                  onClick={copyFriendInvite}
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-amber-600 text-white text-xs font-extrabold cursor-pointer shrink-0"
+                >
+                  {copiedFriend ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span>{copiedFriend ? "Copied!" : "Copy"}</span>
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-extrabold text-amber-900 dark:text-amber-200">
+                  Approved Friend Usernames (Optional, comma-separated)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={allowedViewers}
+                    onChange={(e) => setAllowedViewers(e.target.value)}
+                    placeholder="e.g. alice, john_doe"
+                    className="flex-1 h-9 px-3 rounded-xl border bg-white/90 dark:bg-black/40 text-xs font-semibold"
+                  />
+                  <button
+                    type="button"
+                    disabled={privacySaving}
+                    onClick={() => applyPrivacyUpdate({ isPrivate: true, allowedViewers })}
+                    className="px-3.5 h-9 rounded-xl bg-amber-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
+                  >
+                    Save Friends
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
 
         <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">
           <div>
@@ -166,9 +471,11 @@ export default function Settings() {
         </section>
 
         <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">
-          <h2 className="text-lg font-black">Your Shareable Linktree URL</h2>
+          <h2 className="text-lg font-black">
+            {isPrivate ? "Your Private Friend Invite URL" : "Your Shareable Linktree URL"}
+          </h2>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-secondary/60 border">
-            <span className="text-sm font-bold truncate">{publicUrl}</span>
+            <span className="text-sm font-bold truncate">{activeShareUrl}</span>
             <button
               type="button"
               onClick={copyUrl}

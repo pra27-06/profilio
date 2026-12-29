@@ -3,9 +3,10 @@ import { Loader2, X, KeyRound } from "lucide-react";
 
 interface GoogleAuthButtonProps {
   label?: string;
+  isPrivate?: boolean;
 }
 
-export function GoogleAuthButton({ label = "Continue with Google" }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({ label = "Continue with Google", isPrivate = false }: GoogleAuthButtonProps) {
   const [checking, setChecking] = useState(false);
   const [setupInfo, setSetupInfo] = useState<{ callbackUrl: string } | null>(null);
 
@@ -15,7 +16,7 @@ export function GoogleAuthButton({ label = "Continue with Google" }: GoogleAuthB
       const res = await fetch("/api/auth/google/status");
       const data = await res.json();
       if (data.configured) {
-        window.location.href = "/api/auth/google";
+        window.location.href = `/api/auth/google?isPrivate=${isPrivate ? "1" : "0"}`;
         return;
       }
       setSetupInfo({

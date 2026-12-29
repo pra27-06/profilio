@@ -156,7 +156,7 @@ export default function Register() {
                   <span>Public</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground font-medium mt-0.5 leading-snug">
-                  Anyone with your URL can view &amp; copy links
+                  Anyone with your URL can view &amp; copy (can switch anytime)
                 </p>
               </button>
 
@@ -174,7 +174,7 @@ export default function Register() {
                   <span>Private</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground font-medium mt-0.5 leading-snug">
-                  Only you can see &amp; copy your links
+                  Hidden from public — only you &amp; invited friends can view
                 </p>
               </button>
             </div>
@@ -197,7 +197,7 @@ export default function Register() {
           <div className="h-px flex-1 bg-border" />
         </div>
 
-        <GoogleAuthButton label="Sign up with Google" />
+        <GoogleAuthButton label="Sign up with Google" isPrivate={isPrivate} />
 
         <p className="mt-6 text-center text-sm text-muted-foreground font-medium">
           Already have an account?{" "}
