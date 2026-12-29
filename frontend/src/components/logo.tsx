@@ -5,12 +5,18 @@ interface LogoProps {
 
 export function Logo({ height = 38, className = "" }: LogoProps) {
   return (
-    <span className="inline-flex items-center rounded-2xl dark:bg-[#FFFDFB]/92 dark:px-2.5 dark:py-1 dark:shadow-sm transition-colors">
+    <span className="inline-flex items-center shrink-0">
       <img
         src="/logo-full.png"
         alt="Profilio"
-        className={`select-none ${className}`}
-        style={{ height, width: "auto", display: "block" }}
+        className={`select-none block dark:hidden ${className}`}
+        style={{ height, width: "auto" }}
+      />
+      <img
+        src="/logo-full-dark.png"
+        alt="Profilio"
+        className={`select-none hidden dark:block ${className}`}
+        style={{ height, width: "auto" }}
       />
     </span>
   );
