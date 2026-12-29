@@ -255,3 +255,98 @@
 .animate-marquee-reverse:hover {
   animation-play-state: paused;
 }
+
+@keyframes doriFlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes doriSway {
+  0%, 100% {
+    transform: translateX(0px) skewY(0deg);
+  }
+  50% {
+    transform: translateX(6px) skewY(0.8deg);
+  }
+}
+
+@keyframes storyBloom {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.93);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes charmRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes fairyBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+.animate-dori-flow {
+  stroke-dasharray: 16 14;
+  animation: doriFlow 3.4s linear infinite;
+}
+
+.animate-dori-sway {
+  animation: doriSway 5.5s ease-in-out infinite;
+}
+
+.animate-story-bloom {
+  animation: storyBloom 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-charm-ripple {
+  animation: charmRipple 2.2s ease-out infinite;
+}
+
+.animate-fairy-bob {
+  animation: fairyBob 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora,
+  .animate-sparkle,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-tilt-float,
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-dori-flow,
+  .animate-dori-sway,
+  .animate-story-bloom,
+  .animate-charm-ripple,
+  .animate-fairy-bob {
+    animation: none !important;
+  }
+}

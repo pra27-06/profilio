@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Logo } from "@/components/logo";
+import { MagicDoriStory } from "@/components/magic-dori-story";
 import { PlatformIcon } from "@/components/platform-icon";
 import { PAGE_THEMES, PLATFORMS, displayHandle } from "@/lib/platforms";
 import { SAMPLE_SHOWCASE_PROFILES } from "@/lib/sample-profiles";
@@ -131,6 +132,15 @@ export default function Home() {
     setTimeout(() => setCopiedDemoId((c) => (c === item.id ? null : c)), 1600);
   };
 
+  const copyAllDemo = async () => {
+    const text = demoLinks.map((l) => `${l.title}: ${l.url}`).join("\n");
+    await navigator.clipboard.writeText(text);
+    toast({
+      title: "All demo links copied! ✨",
+      description: "4 links ready to paste anywhere.",
+    });
+  };
+
   const sampleCards: DiscoverCreator[] = SAMPLE_SHOWCASE_PROFILES.map((p) => ({
     username: p.username,
     name: p.name,
@@ -179,8 +189,15 @@ export default function Home() {
 
         <nav className="flex items-center gap-2 sm:gap-3">
           <a
+            href="#magic-story"
+            className="hidden md:inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-bold text-pink-600 dark:text-pink-300 bg-pink-50/80 dark:bg-pink-950/40 hover:bg-pink-100/80 transition-colors"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            <span>Magic Story</span>
+          </a>
+          <a
             href="#how-it-works"
-            className="hidden md:inline-flex px-3.5 py-2 rounded-full text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
+            className="hidden lg:inline-flex px-3.5 py-2 rounded-full text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
           >
             How it helps
           </a>
@@ -358,6 +375,35 @@ export default function Home() {
             </div>
 
             {/* Animated Interactive Phone Frame with Real Illustrated Artwork */}
+            <div className="relative w-full max-w-[420px]">
+              {/* Cute Floating Enchanted Charm Pills beside the Phone */}
+              <button
+                type="button"
+                onClick={() => setDemoTheme("anime")}
+                className="hidden xl:flex items-center gap-1.5 absolute -left-14 top-16 z-20 px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#1b142f]/95 border border-pink-200 dark:border-pink-700/60 shadow-lg text-xs font-black animate-fairy-bob hover:scale-110 transition cursor-pointer"
+              >
+                <span>🌸</span>
+                <span>Anime Sakura</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDemoTheme("matcha")}
+                style={{ animationDelay: "0.7s" }}
+                className="hidden xl:flex items-center gap-1.5 absolute -right-12 top-36 z-20 px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#1b142f]/95 border border-emerald-200 dark:border-emerald-700/60 shadow-lg text-xs font-black animate-fairy-bob hover:scale-110 transition cursor-pointer"
+              >
+                <span>🍵</span>
+                <span>Matcha</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDemoTheme("gta6")}
+                style={{ animationDelay: "1.4s" }}
+                className="hidden xl:flex items-center gap-1.5 absolute -left-10 bottom-20 z-20 px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#1b142f]/95 border border-amber-200 dark:border-amber-700/60 shadow-lg text-xs font-black animate-fairy-bob hover:scale-110 transition cursor-pointer"
+              >
+                <span>🌴</span>
+                <span>GTA 6 Vice</span>
+              </button>
+
             <div
               className={`w-full max-w-[420px] rounded-[2.5rem] p-3 border-2 border-white/95 dark:border-purple-700/40 shadow-2xl shadow-purple-500/20 transition-all duration-500 animate-tilt-float hover:[animation-play-state:paused] bg-cover bg-center relative overflow-hidden ${activeTheme.pageBg}`}
               style={{ backgroundImage: `url(${activeTheme.bgImage})` }}
@@ -501,6 +547,7 @@ export default function Home() {
                 )}
               </div>
             </div>
+            </div>
           </div>
         </div>
 
@@ -518,6 +565,14 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        {/* Enchanted Waving Dori & Interactive Storybook Pop-ups */}
+        <MagicDoriStory
+          activeTheme={demoTheme}
+          onSelectTheme={setDemoTheme}
+          isAuthenticated={isAuthenticated}
+          onCopyAllDemo={copyAllDemo}
+        />
 
         {/* How It Helps Section */}
         <section id="how-it-works" className="pt-20 pb-4">
