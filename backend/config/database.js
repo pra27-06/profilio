@@ -178,6 +178,7 @@ if (isPostgres) {
 
   dbImpl = {
     isPostgres: true,
+    mode: "postgres",
     ready,
     async queryOne(sql, params = []) {
       await ready;
@@ -231,7 +232,45 @@ if (isPostgres) {
     },
   };
 } else {
-  const sqlite3 = require("sqlite3").verbose();
+  let sqlite3 = null;
+  try {
+    sqlite3 = require("sqlite3").verbose();
+  } catch {
+    sqlite3 = null;
+  }
+
+  if (!sqlite3) {
+    const dbErr = new Error(
+      "Database not configured: connect PostgreSQL (DATABASE_URL / POSTGRES_URL) in Vercel Storage."
+    );
+    console.warn("⚠️", dbErr.message);
+    dbImpl = {
+      isPostgres: false,
+      mode: "unconfigured",
+      ready: Promise.resolve(),
+      async queryOne() {
+        throw dbErr;
+      },
+      async queryAll() {
+        throw dbErr;
+      },
+      async execute() {
+        throw dbErr;
+      },
+      get(_sql, params, cb) {
+        const fn = typeof params === "function" ? params : cb;
+        if (fn) fn(dbErr);
+      },
+      all(_sql, params, cb) {
+        const fn = typeof params === "function" ? params : cb;
+        if (fn) fn(dbErr);
+      },
+      run(_sql, params, cb) {
+        const fn = typeof params === "function" ? params : cb;
+        if (fn) fn(dbErr);
+      },
+    };
+  } else {
   const sqlitePath = process.env.VERCEL
     ? "/tmp/profilio.db"
     : path.join(__dirname, "../database/profilio.db");
@@ -415,6 +454,7 @@ if (isPostgres) {
 
   dbImpl = {
     isPostgres: false,
+    mode: "sqlite",
     ready,
     queryOne(sql, params = []) {
       return ready.then(
@@ -455,6 +495,7 @@ if (isPostgres) {
       sqliteDb.run(sql, params, cb);
     },
   };
+  }
 }
 
 module.exports = dbImpl;

@@ -8,7 +8,7 @@ const fs = require("fs");
 const app = express();
 
 // Database
-require("./config/database");
+const db = require("./config/database");
 
 // Routes
 const authRoutes = require("./routes/authRoutes");
@@ -44,7 +44,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/vault", vaultRoutes);
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok" });
+  res.json({ status: "ok", db: db.mode || (db.isPostgres ? "postgres" : "sqlite") });
 });
 
 // Serve built React frontend locally (Vercel serves frontend/dist via CDN)
