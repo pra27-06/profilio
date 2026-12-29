@@ -862,14 +862,23 @@ export default function Dashboard() {
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={addVaultSnippet}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 text-xs font-extrabold cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Snippet</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/vault"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border bg-card hover:bg-secondary text-xs font-extrabold"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-primary" />
+                    <span>Upload IDs &amp; Signature →</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={addVaultSnippet}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 text-xs font-extrabold cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Snippet</span>
+                  </button>
+                </div>
               </div>
 
               {(profile.vaultSnippets || []).length === 0 ? (

@@ -32,6 +32,10 @@ const PG_CAMEL_MAP = {
   recordedat: "recordedAt",
   sharewithfriends: "shareWithFriends",
   itemcount: "itemCount",
+  filename: "fileName",
+  mimetype: "mimeType",
+  sizebytes: "sizeBytes",
+  database64: "dataBase64",
 };
 
 function normalizeRow(row) {
@@ -148,6 +152,21 @@ if (isPostgres) {
         instagramFollowers TEXT DEFAULT '',
         websiteVisitors TEXT DEFAULT '',
         recordedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS vault_files (
+        id SERIAL PRIMARY KEY,
+        userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        category TEXT DEFAULT 'other',
+        fileName TEXT NOT NULL,
+        mimeType TEXT NOT NULL,
+        sizeBytes INTEGER NOT NULL DEFAULT 0,
+        notes TEXT DEFAULT '',
+        dataBase64 TEXT NOT NULL,
+        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
   }
@@ -321,6 +340,22 @@ if (isPostgres) {
           instagramFollowers TEXT DEFAULT '',
           websiteVisitors TEXT DEFAULT '',
           recordedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY(userId) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `);
+
+      sqliteDb.run(`
+        CREATE TABLE IF NOT EXISTS vault_files (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId INTEGER NOT NULL,
+          label TEXT NOT NULL,
+          category TEXT DEFAULT 'other',
+          fileName TEXT NOT NULL,
+          mimeType TEXT NOT NULL,
+          sizeBytes INTEGER NOT NULL DEFAULT 0,
+          notes TEXT DEFAULT '',
+          dataBase64 TEXT NOT NULL,
+          createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY(userId) REFERENCES users(id) ON DELETE CASCADE
         )
       `);

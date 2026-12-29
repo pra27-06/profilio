@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { LayoutDashboard, Eye, Settings, LogOut, ExternalLink, Activity } from "lucide-react";
+import { LayoutDashboard, Eye, Settings, LogOut, ExternalLink, Activity, FolderLock } from "lucide-react";
 import { Logo } from "@/components/logo";
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -18,6 +18,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { href: "/dashboard", label: "Links & Profile", icon: LayoutDashboard },
+    { href: "/vault", label: "Personal Vault", icon: FolderLock },
     { href: "/analytics", label: "Live Growth", icon: Activity },
     { href: "/preview", label: "Live Preview", icon: Eye },
     { href: "/settings", label: "Settings", icon: Settings },

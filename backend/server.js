@@ -13,6 +13,7 @@ require("./config/database");
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const vaultRoutes = require("./routes/vaultRoutes");
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, "uploads");
@@ -39,6 +40,7 @@ app.use("/uploads", express.static(uploadsDir));
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/vault", vaultRoutes);
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });

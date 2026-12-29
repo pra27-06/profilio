@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun, LogOut, Copy, Check, Download, Trash2, ShieldCheck, Loader2 } from "lucide-react";
+import { Monitor, Moon, Sun, LogOut, Copy, Check, Download, Trash2, ShieldCheck, Loader2, FolderLock, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { AppLayout } from "@/components/layout";
@@ -189,6 +189,25 @@ export default function Settings() {
               <span>Log out (@{username})</span>
             </button>
           </div>
+        </section>
+
+        <section className="bg-card border rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-lg font-black flex items-center gap-2">
+              <FolderLock className="h-5 w-5 text-primary" />
+              <span>Personal Document Vault</span>
+            </h2>
+            <p className="text-xs text-muted-foreground font-medium">
+              Privately store &amp; access your Signature, PAN Card, ID Card, Resume, and personal materials anytime—never shared publicly.
+            </p>
+          </div>
+          <Link
+            href="/vault"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition shrink-0"
+          >
+            <span>Open Personal Vault</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </section>
 
         <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">

@@ -1053,6 +1053,10 @@ const exportMyData = async (req, res) => {
       "SELECT label, content, category, shareWithFriends, position FROM vault_snippets WHERE userId = ? ORDER BY position ASC",
       [user.id]
     );
+    const vaultFiles = await db.queryAll(
+      "SELECT label, category, fileName, mimeType, sizeBytes, notes, createdAt FROM vault_files WHERE userId = ? ORDER BY id DESC",
+      [user.id]
+    );
     const history = await db.queryAll(
       "SELECT profileViews, totalClicks, totalCopies, githubFollowers, youtubeSubscribers, instagramFollowers, websiteVisitors, recordedAt FROM stats_history WHERE userId = ? ORDER BY id DESC LIMIT 100",
       [user.id]
@@ -1079,6 +1083,7 @@ const exportMyData = async (req, res) => {
         },
         links: items,
         vaultSnippets,
+        vaultFiles,
         analyticsHistory: history,
       },
     });

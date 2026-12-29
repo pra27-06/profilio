@@ -321,6 +321,11 @@ const deleteAccount = async (req, res) => {
       );
     });
     await new Promise((resolve, reject) => {
+      db.run("DELETE FROM vault_files WHERE userId = ?", [user.id], (e) =>
+        e ? reject(e) : resolve()
+      );
+    });
+    await new Promise((resolve, reject) => {
       db.run("DELETE FROM stats_history WHERE userId = ?", [user.id], (e) =>
         e ? reject(e) : resolve()
       );
