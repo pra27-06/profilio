@@ -307,123 +307,93 @@ export default function Home() {
         {/* SECTION 1: Clean Airy Hero on a Pretty Cloud + Alice 3D Interactive Smartphone */}
         <section className="relative py-1 sm:py-3">
           <div className="relative z-20 grid lg:grid-cols-12 gap-8 lg:gap-8 items-start">
-            {/* Left Enchanted Copy Resting on a Pretty Fluffy Cloud */}
-            <div className="lg:col-span-6 lg:pt-4 animate-soft-pop relative">
-              <div className="relative px-7 py-8 sm:px-10 sm:py-10">
-                {/* Merged Fluffy Cloud Silhouette Behind Copy (borderless so puffs blend seamlessly) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[3.2rem] bg-white/92 dark:bg-[#251d42]/92 backdrop-blur-xl shadow-[0_24px_65px_rgba(167,139,250,0.28)] dark:shadow-[0_24px_65px_rgba(8,6,20,0.65)]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-9 left-8 w-36 h-24 rounded-full bg-white/92 dark:bg-[#251d42]/92"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 left-1/3 -translate-x-1/4 w-48 h-28 rounded-full bg-white/95 dark:bg-[#251d42]/95"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-7 right-10 w-36 h-24 rounded-full bg-white/92 dark:bg-[#251d42]/92"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-6 left-10 w-44 h-20 rounded-full bg-white/90 dark:bg-[#251d42]/90"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-7 right-12 w-48 h-24 rounded-full bg-white/90 dark:bg-[#251d42]/90"
-                />
-
-                <div className="relative z-10 text-center lg:text-left space-y-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFE5F0]/75 dark:bg-[#111025]/65 border border-[#E9C77B]/55 shadow-xs text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#E9C77B]" />
-                    <span>Your Smart Link Hub &amp; Private Vault</span>
-                  </div>
-
-                  <h1 className="text-4xl sm:text-5xl xl:text-[3.35rem] font-black tracking-tight leading-[1.08] font-editorial italic text-[#231942] dark:text-[#F6F0FF]">
-                    Your Little{" "}
-                    <span className="font-script not-italic text-5xl sm:text-6xl bg-gradient-to-r from-[#5a3d8c] via-[#b83280] to-[#b87d14] dark:from-[#BBA8FF] dark:via-[#F5BFD4] dark:to-[#E9C77B] bg-clip-text text-transparent">
-                      World.
-                    </span>{" "}
-                    <span className="block sm:inline">One Magical Link.</span>
-                  </h1>
-
-                  <p className="font-cute text-base sm:text-lg text-[#4b3c6b] dark:text-[#E2D9FF] leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold">
-                    All your favorite links, memories, and personal essentials — beautifully organized in one enchanted place.
-                  </p>
-
-                  <p className="text-xs font-extrabold tracking-wide uppercase text-[#65508D]/85 dark:text-[#BBA8FF]">
-                    Your identity. Your links. Your little universe.
-                  </p>
-
-                  {/* Primary & Secondary CTAs + Claim Username */}
-                  {!isAuthenticated ? (
-                    <div className="space-y-3 pt-1">
-                      <form
-                        onSubmit={handleClaim}
-                        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-lg mx-auto lg:mx-0 bg-white/95 dark:bg-[#111025]/80 p-1.5 rounded-3xl sm:rounded-full border border-[#DCCBFF] dark:border-[#E9C77B]/35 shadow-md"
-                      >
-                        <div className="flex items-center flex-1 min-w-0 pl-3.5 pr-1 py-1.5">
-                          <span className="text-xs sm:text-sm font-bold text-muted-foreground select-none shrink-0">
-                            profilio/p/
-                          </span>
-                          <input
-                            type="text"
-                            value={claimName}
-                            onChange={(e) => setClaimName(e.target.value)}
-                            placeholder="alice"
-                            aria-label="Choose your username"
-                            className="w-full min-w-[68px] bg-transparent text-xs sm:text-sm font-extrabold text-foreground placeholder:text-muted-foreground/60 focus:outline-none ml-0.5"
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          className="relative overflow-hidden inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white text-xs font-extrabold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer shrink-0"
-                        >
-                          <span>Create My Space</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      </form>
-
-                      <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                        <a
-                          href="#magic-story"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/85 dark:bg-white/10 border border-[#DCCBFF] dark:border-[#BBA8FF]/30 text-xs font-extrabold text-[#65508D] dark:text-[#F6F0FF] hover:scale-105 transition"
-                        >
-                          <Wand2 className="h-3.5 w-3.5 text-[#E9C77B]" />
-                          <span>Explore the Magic</span>
-                        </a>
-                        <Link
-                          href="/sample/alice_morgan"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/85 dark:bg-white/10 border border-[#DCCBFF] dark:border-[#E9C77B]/30 text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:scale-105 transition"
-                        >
-                          <span>Explore Sample Profile</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-                      <Link
-                        href="/dashboard"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white font-extrabold shadow-lg hover:scale-105 transition-all"
-                      >
-                        <span>Open My Studio</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                      <a
-                        href="#magic-story"
-                        className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/85 dark:bg-white/10 border border-[#DCCBFF] dark:border-[#BBA8FF]/30 font-extrabold hover:scale-105 transition-all"
-                      >
-                        <Wand2 className="h-4 w-4 text-[#E9C77B]" />
-                        <span>Explore the Magic</span>
-                      </a>
-                    </div>
-                  )}
-                </div>
+            {/* Left Hero Copy (clean text, balanced vertical position) */}
+            <div className="lg:col-span-6 lg:pt-14 animate-soft-pop text-center lg:text-left space-y-5">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#272044]/85 backdrop-blur-xl border border-[#E9C77B]/50 shadow-xs text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B]">
+                <Sparkles className="h-3.5 w-3.5 text-[#E9C77B]" />
+                <span>Your Smart Link Hub &amp; Private Vault</span>
               </div>
+
+              <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-black tracking-tight leading-[1.08] font-editorial italic text-[#231942] dark:text-[#F6F0FF]">
+                Your Little{" "}
+                <span className="font-script not-italic text-5xl sm:text-6xl bg-gradient-to-r from-[#5a3d8c] via-[#b83280] to-[#b87d14] dark:from-[#BBA8FF] dark:via-[#F5BFD4] dark:to-[#E9C77B] bg-clip-text text-transparent">
+                  World.
+                </span>{" "}
+                <span className="block sm:inline">One Magical Link.</span>
+              </h1>
+
+              <p className="font-cute text-base sm:text-lg text-[#4b3c6b] dark:text-[#E2D9FF] leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold">
+                All your favorite links, memories, and personal essentials — beautifully organized in one enchanted place.
+              </p>
+
+              <p className="text-xs font-extrabold tracking-wide uppercase text-[#65508D]/85 dark:text-[#BBA8FF]">
+                Your identity. Your links. Your little universe.
+              </p>
+
+              {/* Primary & Secondary CTAs + Claim Username */}
+              {!isAuthenticated ? (
+                <div className="space-y-3 pt-1">
+                  <form
+                    onSubmit={handleClaim}
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-lg mx-auto lg:mx-0 bg-white/90 dark:bg-[#272044]/85 backdrop-blur-xl p-1.5 rounded-3xl sm:rounded-full border border-white/90 dark:border-[#E9C77B]/35 shadow-md"
+                  >
+                    <div className="flex items-center flex-1 min-w-0 pl-3.5 pr-1 py-1.5">
+                      <span className="text-xs sm:text-sm font-bold text-muted-foreground select-none shrink-0">
+                        profilio/p/
+                      </span>
+                      <input
+                        type="text"
+                        value={claimName}
+                        onChange={(e) => setClaimName(e.target.value)}
+                        placeholder="alice"
+                        aria-label="Choose your username"
+                        className="w-full min-w-[68px] bg-transparent text-xs sm:text-sm font-extrabold text-foreground placeholder:text-muted-foreground/60 focus:outline-none ml-0.5"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="relative overflow-hidden inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white text-xs font-extrabold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer shrink-0"
+                    >
+                      <span>Create My Space</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </form>
+
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                    <a
+                      href="#magic-story"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md border border-white/85 dark:border-[#BBA8FF]/30 text-xs font-extrabold text-[#65508D] dark:text-[#F6F0FF] hover:scale-105 transition"
+                    >
+                      <Wand2 className="h-3.5 w-3.5 text-[#E9C77B]" />
+                      <span>Explore the Magic</span>
+                    </a>
+                    <Link
+                      href="/sample/alice_morgan"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md border border-white/85 dark:border-[#E9C77B]/30 text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:scale-105 transition"
+                    >
+                      <span>Explore Sample Profile</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white font-extrabold shadow-lg hover:scale-105 transition-all"
+                  >
+                    <span>Open My Studio</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <a
+                    href="#magic-story"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/80 dark:bg-white/10 border border-white/85 dark:border-[#BBA8FF]/30 font-extrabold hover:scale-105 transition-all"
+                  >
+                    <Wand2 className="h-4 w-4 text-[#E9C77B]" />
+                    <span>Explore the Magic</span>
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Right Interactive 3D Floating Smartphone (Alice Morgan Sample Demo) */}
