@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   BarChart3,
+  BellRing,
   Camera,
   Check,
   Clock,
@@ -14,6 +15,7 @@ import {
   EyeOff,
   Globe,
   GripVertical,
+  HelpCircle,
   KeyRound,
   Link2,
   Loader2,
@@ -28,6 +30,7 @@ import {
   Sparkles,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { PlatformIcon } from "@/components/platform-icon";
@@ -106,6 +109,8 @@ export default function Dashboard() {
   const [copiedFriend, setCopiedFriend] = useState(false);
   const [friendExpiryHours, setFriendExpiryHours] = useState<number>(0);
   const [qrOpen, setQrOpen] = useState(false);
+  const [syncPromptOpen, setSyncPromptOpen] = useState(false);
+  const [igGuideOpen, setIgGuideOpen] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -139,6 +144,24 @@ export default function Dashboard() {
               : [],
             items: Array.isArray(data.profile.items) ? data.profile.items : [],
           });
+
+          const apps = data.profile.connectedApps || {};
+          const hasAnyApp = Boolean(
+            apps.githubHandle ||
+              apps.youtubeHandle ||
+              apps.redditHandle ||
+              apps.instagramHandle
+          );
+          try {
+            const dismissed = localStorage.getItem(
+              `profilio_sync_prompt_dismissed_${data.profile.username}`
+            );
+            if (!hasAnyApp && !dismissed) {
+              setSyncPromptOpen(true);
+            }
+          } catch {
+            // Storage unavailable
+          }
         }
       })
       .catch(() => {
@@ -937,7 +960,15 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSyncPromptOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/30 hover:bg-purple-100/70 text-xs font-extrabold text-purple-700 dark:text-purple-200 cursor-pointer"
+                  >
+                    <BellRing className="h-3.5 w-3.5" />
+                    <span>Connect Accounts</span>
+                  </button>
                   <Link
                     href="/analytics"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border bg-card hover:bg-secondary text-xs font-extrabold"
@@ -1022,6 +1053,25 @@ export default function Dashboard() {
 
                 <div className="space-y-1">
                   <label className="text-xs font-extrabold flex items-center gap-1.5">
+                    <Link2 className="h-3.5 w-3.5 text-orange-500" />
+                    Reddit Handle (Live API)
+                  </label>
+                  <input
+                    type="text"
+                    value={profile.connectedApps?.redditHandle || ""}
+                    onChange={(e) => updateApps({ redditHandle: e.target.value })}
+                    placeholder="e.g. u/yourname or yourname"
+                    className="w-full h-10 px-3.5 rounded-xl border bg-background text-sm font-semibold"
+                  />
+                  {syncMessages.reddit && (
+                    <p className={`text-[11px] font-bold ${syncMessages.reddit.ok ? "text-emerald-600" : "text-amber-600"}`}>
+                      {syncMessages.reddit.msg}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-extrabold flex items-center gap-1.5">
                     <Link2 className="h-3.5 w-3.5 text-pink-500" />
                     Instagram Handle
                   </label>
@@ -1034,11 +1084,21 @@ export default function Dashboard() {
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-extrabold flex items-center gap-1.5">
-                    <Link2 className="h-3.5 w-3.5 text-pink-500" />
-                    Your Own Instagram Graph Token (Optional)
-                  </label>
+                <div className="space-y-1 sm:col-span-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-extrabold flex items-center gap-1.5">
+                      <Link2 className="h-3.5 w-3.5 text-pink-500" />
+                      Your Own Instagram Graph Token (Optional)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setIgGuideOpen(true)}
+                      className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-600 dark:text-purple-300 hover:underline cursor-pointer"
+                    >
+                      <HelpCircle className="h-3.5 w-3.5" />
+                      <span>How to get Instagram Token?</span>
+                    </button>
+                  </div>
                   <input
                     type="password"
                     value={profile.connectedApps?.instagramAccessToken || ""}
@@ -1435,6 +1495,202 @@ export default function Dashboard() {
         username={profile.username}
         displayName={profile.name}
       />
+
+      {/* Sync Accounts Notification Pop-up */}
+      {syncPromptOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sync your social accounts"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-lg rounded-3xl border border-purple-200/80 dark:border-purple-800/60 bg-card shadow-2xl p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 text-white flex items-center justify-center shadow-md shrink-0">
+                  <BellRing className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black leading-tight">Sync Your Social Accounts Live</h3>
+                  <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                    Connect YouTube, GitHub, Reddit, and Instagram to show live updating counts on your Growth Booth!
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.setItem(`profilio_sync_prompt_dismissed_${profile.username}`, "1");
+                  } catch {
+                    // Ignore storage error
+                  }
+                  setSyncPromptOpen(false);
+                }}
+                aria-label="Close sync prompt"
+                className="p-1.5 rounded-xl hover:bg-secondary text-muted-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-extrabold">YouTube Handle</label>
+                <input
+                  type="text"
+                  value={profile.connectedApps?.youtubeHandle || ""}
+                  onChange={(e) => updateApps({ youtubeHandle: e.target.value })}
+                  placeholder="@yourchannel"
+                  className="w-full h-10 px-3 rounded-xl border bg-background text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-extrabold">GitHub Username</label>
+                <input
+                  type="text"
+                  value={profile.connectedApps?.githubHandle || ""}
+                  onChange={(e) => updateApps({ githubHandle: e.target.value })}
+                  placeholder="octocat"
+                  className="w-full h-10 px-3 rounded-xl border bg-background text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-extrabold">Reddit Username</label>
+                <input
+                  type="text"
+                  value={profile.connectedApps?.redditHandle || ""}
+                  onChange={(e) => updateApps({ redditHandle: e.target.value })}
+                  placeholder="u/yourname"
+                  className="w-full h-10 px-3 rounded-xl border bg-background text-sm font-semibold"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-extrabold">Instagram Handle</label>
+                <input
+                  type="text"
+                  value={profile.connectedApps?.instagramHandle || ""}
+                  onChange={(e) => updateApps({ instagramHandle: e.target.value })}
+                  placeholder="@yourhandle"
+                  className="w-full h-10 px-3 rounded-xl border bg-background text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIgGuideOpen(true)}
+                className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-300 hover:underline cursor-pointer"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>Need Instagram Token guide?</span>
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      localStorage.setItem(`profilio_sync_prompt_dismissed_${profile.username}`, "1");
+                    } catch {
+                      // Ignore storage error
+                    }
+                    setSyncPromptOpen(false);
+                  }}
+                  className="px-3.5 py-2 rounded-xl border text-xs font-bold hover:bg-secondary cursor-pointer"
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={async () => {
+                    try {
+                      localStorage.setItem(`profilio_sync_prompt_dismissed_${profile.username}`, "1");
+                    } catch {
+                      // Ignore storage error
+                    }
+                    await handleSyncNow();
+                    setSyncPromptOpen(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-extrabold shadow-md hover:opacity-95 cursor-pointer disabled:opacity-60"
+                >
+                  {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                  <span>Connect &amp; Sync All</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* How to get Instagram Graph Token Guide Modal */}
+      {igGuideOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="How to get your Instagram Graph Token"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-lg rounded-3xl border border-pink-200/80 dark:border-pink-800/60 bg-card shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-100 dark:bg-pink-900/40 text-pink-700 dark:text-pink-200 text-[11px] font-extrabold">
+                  Instagram Graph API Guide
+                </span>
+                <h3 className="text-lg font-black mt-1.5">How to get your own Instagram Token</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIgGuideOpen(false)}
+                aria-label="Close Instagram guide"
+                className="p-1.5 rounded-xl hover:bg-secondary text-muted-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Meta does not allow public apps to read any user&apos;s Instagram follower count without that creator&apos;s own token. Each creator who wants automatic Instagram updates pastes their own token here (for regular links without auto-sync, just enter your handle or manual count).
+            </p>
+
+            <ol className="list-decimal pl-5 space-y-2 text-xs font-medium text-foreground/90 leading-relaxed">
+              <li>
+                In the Instagram app, go to <strong>Settings → Account type &amp; tools → Switch to professional account</strong> (Creator or Business — free) and link a Facebook Page.
+              </li>
+              <li>
+                Open{" "}
+                <a
+                  href="https://developers.facebook.com/tools/explorer/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-purple-600 dark:text-purple-300 font-bold underline"
+                >
+                  Meta Graph API Explorer
+                </a>{" "}
+                and create/select an app.
+              </li>
+              <li>
+                Add permissions <code className="px-1 py-0.5 rounded bg-secondary">instagram_basic</code> and{" "}
+                <code className="px-1 py-0.5 rounded bg-secondary">pages_show_list</code>, then click <strong>Generate Access Token</strong>.
+              </li>
+              <li>
+                Paste that token into <strong>Your Own Instagram Graph Token</strong> in Profilio and click <strong>Sync Live Now</strong>.
+              </li>
+            </ol>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setIgGuideOpen(false)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppLayout>
   );
 }

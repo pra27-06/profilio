@@ -763,10 +763,24 @@ export default function Home() {
 
       <footer className="relative z-10 border-t border-purple-200/50 dark:border-purple-800/30 py-8 px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Logo height={28} />
-          <p className="text-xs font-bold text-muted-foreground">
-            © {new Date().getFullYear()} Profilio — One smart hub to save, open, copy &amp; share 💜
-          </p>
+          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+            <Logo height={28} />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
+              Family-Safe · All Ages
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-muted-foreground">
+            <Link href="/privacy" className="hover:text-foreground transition">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground transition">
+              Terms
+            </Link>
+            <Link href="/cookies" className="hover:text-foreground transition">
+              Cookies
+            </Link>
+            <span>© {new Date().getFullYear()} Profilio 💜</span>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
-import { Monitor, Moon, Sun, LogOut, Copy, Check } from "lucide-react";
+import { Monitor, Moon, Sun, LogOut, Copy, Check, Download, Trash2, ShieldCheck, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "wouter";
 import { AppLayout } from "@/components/layout";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
@@ -7,9 +8,12 @@ import { useToast } from "@/components/toast";
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
-  const { username, logout } = useAuth();
+  const { username, token, logout } = useAuth();
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const publicUrl = `${window.location.origin}/p/${username}`;
 
@@ -18,6 +22,81 @@ export default function Settings() {
     setCopied(true);
     toast({ title: "Public Link copied!", description: publicUrl });
     setTimeout(() => setCopied(false), 1600);
+  };
+
+  const handleExportData = async () => {
+    if (!token) return;
+    setExporting(true);
+    try {
+      const res = await fetch("/api/profile/export/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast({
+          title: "Export failed",
+          description: data.error || "Could not export your data.",
+          variant: "destructive",
+        });
+        return;
+      }
+      const blob = new Blob([JSON.stringify(data.export, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `profilio-${username || "account"}-export.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast({
+        title: "Data exported!",
+        description: "Your Profilio JSON backup was downloaded.",
+      });
+    } catch {
+      toast({
+        title: "Export error",
+        description: "Could not reach the server.",
+        variant: "destructive",
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!token) return;
+    setDeleting(true);
+    try {
+      const res = await fetch("/api/auth/account", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast({
+          title: "Delete failed",
+          description: data.error || "Could not delete account.",
+          variant: "destructive",
+        });
+        return;
+      }
+      toast({
+        title: "Account deleted",
+        description: "All your profile data has been permanently removed.",
+      });
+      logout();
+    } catch {
+      toast({
+        title: "Delete error",
+        description: "Could not reach the server.",
+        variant: "destructive",
+      });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -104,11 +183,75 @@ export default function Settings() {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-destructive/10 text-destructive text-xs font-extrabold hover:bg-destructive/20 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-secondary text-foreground text-xs font-extrabold hover:bg-secondary/80 transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Log out (@{username})</span>
             </button>
+          </div>
+        </section>
+
+        <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="text-lg font-black flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                <span>Privacy, Data Export &amp; Account</span>
+              </h2>
+              <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                Download a portable copy of your profile &amp; links anytime, or permanently delete your account.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-xs font-bold text-muted-foreground">
+              <Link href="/privacy" className="hover:text-foreground underline">Privacy</Link>
+              <Link href="/terms" className="hover:text-foreground underline">Terms</Link>
+              <Link href="/cookies" className="hover:text-foreground underline">Cookies</Link>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={handleExportData}
+              disabled={exporting}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border bg-background hover:bg-secondary text-xs font-extrabold cursor-pointer disabled:opacity-60"
+            >
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4 text-primary" />}
+              <span>{exporting ? "Exporting..." : "Export My Data (JSON)"}</span>
+            </button>
+
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-destructive/10 text-destructive text-xs font-extrabold hover:bg-destructive/20 transition-colors cursor-pointer"
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>Delete My Account</span>
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl border border-destructive/40 bg-destructive/5">
+                <span className="text-xs font-bold text-destructive px-1">
+                  Permanently delete @{username}?
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDeleteAccount}
+                  disabled={deleting}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-destructive text-destructive-foreground text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                >
+                  {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  <span>Yes, Delete Forever</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="px-3 py-1.5 rounded-xl border bg-background text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>

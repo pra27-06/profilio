@@ -1031,6 +1031,62 @@ const recordLinkCopy = async (req, res) => {
   }
 };
 
+// ==========================
+// EXPORT OWN DATA (GDPR / Public Launch Readiness)
+// ==========================
+const exportMyData = async (req, res) => {
+  try {
+    const username = req.user?.username;
+    if (!username) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    const user = await db.queryOne("SELECT * FROM users WHERE username = ?", [username]);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const items = await db.queryAll(
+      "SELECT title, url, platform, badgeText, linkGroup, startsAt, expiresAt, clicks, copies, enabled, position FROM profile_items WHERE userId = ? ORDER BY position ASC",
+      [user.id]
+    );
+    const vaultSnippets = await db.queryAll(
+      "SELECT label, content, category, shareWithFriends, position FROM vault_snippets WHERE userId = ? ORDER BY position ASC",
+      [user.id]
+    );
+    const history = await db.queryAll(
+      "SELECT profileViews, totalClicks, totalCopies, githubFollowers, youtubeSubscribers, instagramFollowers, websiteVisitors, recordedAt FROM stats_history WHERE userId = ? ORDER BY id DESC LIMIT 100",
+      [user.id]
+    );
+
+    const apps = safeParseJson(user.connectedApps, {});
+    delete apps.instagramAccessToken;
+
+    return res.json({
+      success: true,
+      export: {
+        exportedAt: new Date().toISOString(),
+        account: {
+          username: user.username,
+          email: user.email || "",
+          name: user.name || "",
+          bio: user.bio || "",
+          tagline: user.tagline || "",
+          pageTheme: user.pageTheme || "lavender",
+          isPrivate: Boolean(user.isPrivate),
+          profileViews: Number(user.profileViews || 0),
+          socialStats: safeParseJson(user.socialStats, {}),
+          connectedApps: apps,
+        },
+        links: items,
+        vaultSnippets,
+        analyticsHistory: history,
+      },
+    });
+  } catch {
+    return res.status(500).json({ success: false, message: "Export failed" });
+  }
+};
+
 module.exports = {
   saveProfile,
   getProfile,
@@ -1039,6 +1095,7 @@ module.exports = {
   regenerateShareKey,
   checkLinksHealth,
   getMyAnalytics,
+  exportMyData,
   recordProfileView,
   recordLinkClick,
   recordLinkCopy,

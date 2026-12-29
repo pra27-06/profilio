@@ -10,6 +10,7 @@ const {
   regenerateShareKey,
   checkLinksHealth,
   getMyAnalytics,
+  exportMyData,
   recordProfileView,
   recordLinkClick,
   recordLinkCopy,
@@ -28,6 +29,7 @@ router.post("/sync-stats", authMiddleware, syncStats);
 router.post("/regenerate-share-key", authMiddleware, regenerateShareKey);
 router.post("/check-links", authMiddleware, checkLinksHealth);
 router.get("/analytics/me", authMiddleware, getMyAnalytics);
+router.get("/export/me", authMiddleware, exportMyData);
 
 // Public opt-in creators list
 router.get("/discover", getDiscover);

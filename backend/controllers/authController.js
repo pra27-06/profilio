@@ -294,10 +294,56 @@ const googleCallback = async (req, res) => {
   }
 };
 
+// ================= DELETE OWN ACCOUNT =================
+const deleteAccount = async (req, res) => {
+  try {
+    const username = req.user?.username;
+    if (!username) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+    const user = await new Promise((resolve, reject) => {
+      db.get("SELECT id FROM users WHERE username = ?", [username], (err, row) =>
+        err ? reject(err) : resolve(row)
+      );
+    });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    await new Promise((resolve, reject) => {
+      db.run("DELETE FROM profile_items WHERE userId = ?", [user.id], (e) =>
+        e ? reject(e) : resolve()
+      );
+    });
+    await new Promise((resolve, reject) => {
+      db.run("DELETE FROM vault_snippets WHERE userId = ?", [user.id], (e) =>
+        e ? reject(e) : resolve()
+      );
+    });
+    await new Promise((resolve, reject) => {
+      db.run("DELETE FROM stats_history WHERE userId = ?", [user.id], (e) =>
+        e ? reject(e) : resolve()
+      );
+    });
+    await new Promise((resolve, reject) => {
+      db.run("DELETE FROM links WHERE userId = ?", [user.id], (e) => (e ? reject(e) : resolve()));
+    });
+    await new Promise((resolve, reject) => {
+      db.run("DELETE FROM users WHERE id = ?", [user.id], (e) => (e ? reject(e) : resolve()));
+    });
+
+    return res.json({ success: true, message: "Account permanently deleted" });
+  } catch (err) {
+    console.error("deleteAccount error:", err);
+    return res.status(500).json({ success: false, message: "Could not delete account" });
+  }
+};
+
 module.exports = {
   register,
   login,
   googleStatus,
   googleStart,
   googleCallback,
+  deleteAccount,
 };
