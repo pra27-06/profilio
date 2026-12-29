@@ -22,6 +22,8 @@ export type PageThemeKey =
   | "cyberpunk"
   | "midnight";
 
+export type LinkGroupKey = "all" | "work" | "social" | "creator" | "shop";
+
 export interface SocialStats {
   youtubeSubscribers?: string;
   websiteVisitors?: string;
@@ -41,13 +43,27 @@ export interface ConnectedApps {
   lastSyncedAt?: string;
 }
 
+export interface VaultSnippet {
+  id: string;
+  label: string;
+  content: string;
+  category: string;
+  shareWithFriends: boolean;
+  position: number;
+}
+
 export interface ProfileLinkItem {
   id: string;
   title: string;
   url: string;
   platform: PlatformKey;
   badgeText?: string;
+  linkGroup?: LinkGroupKey;
+  faviconUrl?: string;
+  startsAt?: string;
+  expiresAt?: string;
   clicks?: number;
+  copies?: number;
   enabled: boolean;
   position: number;
 }
@@ -64,9 +80,11 @@ export interface UserProfile {
   showInDiscover?: boolean;
   showFollowersPublic?: boolean;
   shareKey?: string;
+  shareKeyExpiresAt?: string;
   allowedViewers?: string;
   socialStats?: SocialStats;
   connectedApps?: ConnectedApps;
+  vaultSnippets?: VaultSnippet[];
   items: ProfileLinkItem[];
   instagram?: string;
   linkedin?: string;

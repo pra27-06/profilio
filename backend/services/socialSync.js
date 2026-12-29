@@ -135,12 +135,12 @@ async function syncYoutube(handle) {
 
 async function syncInstagram(handle, token) {
   const clean = extractHandle("instagram", handle);
-  const accessToken = (token || process.env.INSTAGRAM_ACCESS_TOKEN || "").trim();
+  const accessToken = String(token || "").trim();
   if (!accessToken) {
     return {
       ok: false,
       reason:
-        "Instagram requires an official Instagram Business/Creator Graph API Access Token for live follower sync.",
+        "Instagram requires each creator's own Meta Business/Creator Graph API token (or enter follower count manually).",
     };
   }
 

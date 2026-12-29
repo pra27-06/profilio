@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import {
   Check,
   ClipboardList,
+  Clock,
   Copy,
   ExternalLink,
   Eye,
@@ -10,6 +11,7 @@ import {
   Globe,
   Heart,
   Instagram,
+  KeyRound,
   QrCode,
   Radio,
   Search,
@@ -17,7 +19,7 @@ import {
   Sparkles,
   Youtube,
 } from "lucide-react";
-import type { ProfileLinkItem, UserProfile } from "@/lib/types";
+import type { LinkGroupKey, ProfileLinkItem, UserProfile } from "@/lib/types";
 import { PAGE_THEMES, PLATFORMS, displayHandle, formatOpenUrl } from "@/lib/platforms";
 import { PlatformIcon } from "@/components/platform-icon";
 import { QrModal } from "@/components/qr-modal";
@@ -28,29 +30,86 @@ interface ProfileViewProps {
   isOwnerPreview?: boolean;
   compact?: boolean;
   friendKey?: string;
+  initialGroup?: string;
 }
 
-export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: ProfileViewProps) {
+const GROUP_LABELS: Record<LinkGroupKey, string> = {
+  all: "✨ All",
+  work: "💼 Work",
+  social: "🌸 Social",
+  creator: "🎬 Creator",
+  shop: "🛍️ Shop",
+};
+
+function LinkBadgeIcon({ item }: { item: ProfileLinkItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const meta = PLATFORMS[item.platform] || PLATFORMS.custom;
+
+  if (item.faviconUrl && !imgFailed) {
+    return (
+      <div className="w-11 h-11 rounded-xl bg-white dark:bg-white/90 border border-slate-200/80 flex items-center justify-center shadow-sm shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 overflow-hidden p-2">
+        <img
+          src={item.faviconUrl}
+          alt=""
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-contain"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`w-11 h-11 rounded-xl ${meta.badgeBg} flex items-center justify-center shadow-sm shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}
+    >
+      <PlatformIcon platform={item.platform} className="h-5 w-5 text-white" />
+    </div>
+  );
+}
+
+export function ProfileView({
+  profile,
+  isOwnerPreview,
+  compact,
+  friendKey,
+  initialGroup,
+}: ProfileViewProps) {
   const { toast } = useToast();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeGroup, setActiveGroup] = useState<string>(initialGroup || "all");
 
   const theme = PAGE_THEMES[profile.pageTheme || "lavender"] || PAGE_THEMES.lavender;
   const activeItems = (profile.items || []).filter((item) => item.enabled !== false && item.url.trim());
+
+  const presentGroups = Array.from(
+    new Set(
+      activeItems
+        .map((i) => (i.linkGroup || "all").toLowerCase())
+        .filter((g) => g && g !== "all")
+    )
+  ) as LinkGroupKey[];
+
+  const groupFiltered =
+    activeGroup === "all"
+      ? activeItems
+      : activeItems.filter((i) => (i.linkGroup || "all").toLowerCase() === activeGroup);
+
   const filteredItems = searchQuery.trim()
-    ? activeItems.filter(
+    ? groupFiltered.filter(
         (item) =>
           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.url.toLowerCase().includes(searchQuery.toLowerCase()) ||
           (item.badgeText || "").toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : activeItems;
+    : groupFiltered;
 
   const canShowFollowers = isOwnerPreview || profile.showFollowersPublic !== false;
   const stats = canShowFollowers ? profile.socialStats || {} : {};
   const hasLiveAutoSync = Boolean(profile.connectedApps?.autoSyncFollowers);
+  const vaultSnippets = profile.vaultSnippets || [];
 
   const statChips = [
     stats.youtubeSubscribers
@@ -80,10 +139,15 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
     color: string;
   }[];
 
-  const keyParam = profile.isPrivate && (profile.shareKey || friendKey)
-    ? `?key=${encodeURIComponent(profile.shareKey || friendKey || "")}`
-    : "";
-  const publicUrl = `${window.location.origin}/p/${profile.username}${keyParam}`;
+  const params = new URLSearchParams();
+  if (profile.isPrivate && (profile.shareKey || friendKey)) {
+    params.set("key", profile.shareKey || friendKey || "");
+  }
+  if (activeGroup && activeGroup !== "all") {
+    params.set("group", activeGroup);
+  }
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  const publicUrl = `${window.location.origin}/p/${profile.username}${qs}`;
 
   const copySingleLink = async (e: React.MouseEvent, item: ProfileLinkItem) => {
     e.preventDefault();
@@ -92,6 +156,9 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(item.id);
+      if (!isOwnerPreview && /^\d+$/.test(String(item.id))) {
+        fetch(`/api/profile/link/${item.id}/copy`, { method: "POST" }).catch(() => {});
+      }
       toast({
         title: `${item.title} link copied!`,
         description: displayHandle(url),
@@ -106,6 +173,13 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
         variant: "destructive",
       });
     }
+  };
+
+  const copyVaultText = async (id: string, label: string, content: string) => {
+    await navigator.clipboard.writeText(content);
+    setCopiedId(`vault-${id}`);
+    toast({ title: `${label} copied!`, description: content });
+    setTimeout(() => setCopiedId((cur) => (cur === `vault-${id}` ? null : cur)), 1600);
   };
 
   const trackClick = (item: ProfileLinkItem) => {
@@ -131,22 +205,20 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
     await navigator.clipboard.writeText(publicUrl);
     toast({
       title: profile.isPrivate ? "Private Friend Link copied!" : "Profile link copied!",
-      description: profile.isPrivate
-        ? "Only people you share this link with can view your page."
-        : `Share ${publicUrl} anywhere`,
+      description: publicUrl,
     });
   };
 
   const handleCopyAllLinks = async () => {
-    if (activeItems.length === 0) return;
-    const text = activeItems
+    if (filteredItems.length === 0) return;
+    const text = filteredItems
       .map((item) => `${item.title}: ${formatOpenUrl(item.platform, item.url)}`)
       .join("\n");
     await navigator.clipboard.writeText(text);
     setCopiedAll(true);
     toast({
       title: "All links copied!",
-      description: `${activeItems.length} account link${activeItems.length > 1 ? "s" : ""} ready to paste.`,
+      description: `${filteredItems.length} account link${filteredItems.length > 1 ? "s" : ""} ready to paste.`,
     });
     setTimeout(() => setCopiedAll(false), 2000);
   };
@@ -166,7 +238,6 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
         className={`${compact ? "absolute" : "fixed"} inset-0 z-0 pointer-events-none ${theme.overlayClass}`}
       />
 
-      {/* Cute floating sparkles */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="absolute top-12 left-[8%] text-white/60 animate-sparkle">
           <Sparkles className="h-6 w-6" />
@@ -198,7 +269,7 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
           </div>
 
           <div className="flex items-center gap-2">
-            {activeItems.length > 0 && (
+            {filteredItems.length > 0 && (
               <button
                 type="button"
                 onClick={handleCopyAllLinks}
@@ -342,6 +413,26 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
             </div>
           )}
 
+          {/* Context Profiles / Group Filter Tabs */}
+          {presentGroups.length > 0 && (
+            <div className="w-full flex flex-wrap items-center justify-center gap-1.5 mb-4">
+              {(["all", ...presentGroups] as LinkGroupKey[]).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setActiveGroup(g)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
+                    activeGroup === g
+                      ? "bg-gradient-to-r from-violet-600 to-pink-500 text-white border-transparent shadow-sm"
+                      : "bg-white/75 dark:bg-white/10 border-purple-200/60 dark:border-white/15 hover:scale-105"
+                  }`}
+                >
+                  {GROUP_LABELS[g] || g}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Search Links (appears when 4+ links) */}
           {activeItems.length >= 4 && (
             <div className="w-full relative mb-4">
@@ -368,7 +459,7 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
                     ? isOwnerPreview
                       ? "Head back to your Dashboard to add & arrange your links!"
                       : "This profile hasn't added any links yet."
-                    : "Try clearing the search box."}
+                    : "Try switching group or clearing the search box."}
                 </p>
               </div>
             ) : (
@@ -376,6 +467,7 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
                 const meta = PLATFORMS[item.platform] || PLATFORMS.custom;
                 const openUrl = formatOpenUrl(item.platform, item.url);
                 const isCopied = copiedId === item.id;
+                const isTimed = Boolean(item.startsAt || item.expiresAt);
 
                 return (
                   <div
@@ -390,11 +482,7 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
                       onClick={() => trackClick(item)}
                       className="flex-1 min-w-0 flex items-center gap-3.5 px-1 py-0.5 rounded-xl focus:outline-none"
                     >
-                      <div
-                        className={`w-11 h-11 rounded-xl ${meta.badgeBg} flex items-center justify-center shadow-sm shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}
-                      >
-                        <PlatformIcon platform={item.platform} className="h-5 w-5 text-white" />
-                      </div>
+                      <LinkBadgeIcon item={item} />
                       <div className="min-w-0 flex-1 text-left">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-extrabold text-sm sm:text-base truncate text-slate-900 dark:text-white">
@@ -403,6 +491,14 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
                           {item.badgeText && (
                             <span className="px-2 py-0.5 rounded-full bg-white/90 dark:bg-white/15 border border-purple-200/70 dark:border-white/15 text-[10px] font-black text-purple-700 dark:text-purple-200 shrink-0">
                               {item.badgeText}
+                            </span>
+                          )}
+                          {isTimed && (
+                            <span
+                              title="Temporary / Scheduled link"
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-black"
+                            >
+                              <Clock className="h-2.5 w-2.5" /> Event
                             </span>
                           )}
                           <ExternalLink className="h-3.5 w-3.5 opacity-0 group-hover:opacity-70 transition-opacity shrink-0 text-slate-700 dark:text-slate-200" />
@@ -440,6 +536,48 @@ export function ProfileView({ profile, isOwnerPreview, compact, friendKey }: Pro
               })
             )}
           </div>
+
+          {/* Personal Copy Vault Snippets (visible to owner & approved friends if shared) */}
+          {vaultSnippets.length > 0 && (
+            <div className="w-full mt-7 pt-6 border-t border-purple-200/50 dark:border-white/15 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider opacity-85">
+                  <KeyRound className="h-3.5 w-3.5 text-amber-500" />
+                  Personal Copy Vault
+                </span>
+                <span className="text-[11px] font-bold opacity-65">1-Tap Copy Snippets</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {vaultSnippets.map((snip) => {
+                  const isCopied = copiedId === `vault-${snip.id}`;
+                  return (
+                    <div
+                      key={snip.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200/70 dark:border-amber-700/40 bg-white/80 dark:bg-white/10 p-3 text-left"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-black truncate">{snip.label}</p>
+                        <p className="text-xs opacity-75 truncate font-medium">{snip.content}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyVaultText(snip.id, snip.label, snip.content)}
+                        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          isCopied
+                            ? "bg-emerald-500 text-white border-emerald-500"
+                            : "bg-white hover:bg-amber-50 text-slate-800 border-amber-200 dark:bg-white/15 dark:text-white dark:border-white/15"
+                        }`}
+                      >
+                        {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        <span>{isCopied ? "Copied!" : "Copy"}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}

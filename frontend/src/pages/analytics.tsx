@@ -32,6 +32,7 @@ interface AnalyticsLink {
   platform: PlatformKey;
   badgeText?: string;
   clicks: number;
+  copies: number;
   enabled: boolean;
 }
 
@@ -39,6 +40,7 @@ interface HistoryPoint {
   id: number;
   profileViews: number;
   totalClicks: number;
+  totalCopies: number;
   githubFollowers: string;
   youtubeSubscribers: string;
   instagramFollowers: string;
@@ -52,6 +54,7 @@ interface AnalyticsPayload {
     name: string;
     profileViews: number;
     totalClicks: number;
+    totalCopies: number;
     activeLinksCount: number;
     isPrivate: boolean;
     shareKey: string;
@@ -80,6 +83,7 @@ interface AnalyticsPayload {
   deltas: {
     views: number;
     clicks: number;
+    copies: number;
     github: number;
     youtube: number;
     instagram: number;
@@ -408,7 +412,7 @@ export default function Analytics() {
           <div className="rounded-3xl bg-card border p-5 shadow-xs space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-muted-foreground uppercase">
-                Total Link Clicks
+                Clicks &amp; Copies
               </span>
               <div className="w-9 h-9 rounded-2xl bg-pink-100 dark:bg-pink-950/60 text-pink-600 flex items-center justify-center">
                 <MousePointerClick className="h-4 w-4" />
@@ -417,6 +421,10 @@ export default function Analytics() {
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black">{summary.totalClicks}</span>
               <DeltaPill value={deltas.clicks} />
+              <span className="text-sm font-black text-purple-600 dark:text-purple-300">
+                / {summary.totalCopies} copies
+              </span>
+              <DeltaPill value={deltas.copies} />
             </div>
             <p className="text-xs text-muted-foreground font-medium">
               Across {summary.activeLinksCount} active links
@@ -595,7 +603,7 @@ export default function Analytics() {
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="px-2.5 py-1 rounded-full bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-200 text-xs font-black">
-                            {item.clicks} clicks
+                            {item.clicks} clicks · {item.copies} copies
                           </span>
                           <button
                             type="button"

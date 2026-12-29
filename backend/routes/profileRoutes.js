@@ -8,9 +8,11 @@ const {
   getDiscover,
   syncStats,
   regenerateShareKey,
+  checkLinksHealth,
   getMyAnalytics,
   recordProfileView,
   recordLinkClick,
+  recordLinkCopy,
 } = require("../controllers/profileController");
 
 function optionalUpload(req, res, next) {
@@ -20,17 +22,19 @@ function optionalUpload(req, res, next) {
   return next();
 }
 
-// Save Profile & Connected App Actions (protected)
+// Protected owner actions
 router.post("/save", authMiddleware, optionalUpload, saveProfile);
 router.post("/sync-stats", authMiddleware, syncStats);
 router.post("/regenerate-share-key", authMiddleware, regenerateShareKey);
+router.post("/check-links", authMiddleware, checkLinksHealth);
 router.get("/analytics/me", authMiddleware, getMyAnalytics);
 
 // Public opt-in creators list
 router.get("/discover", getDiscover);
 
-// Analytics
+// Analytics events
 router.post("/link/:id/click", recordLinkClick);
+router.post("/link/:id/copy", recordLinkCopy);
 router.post("/:username/view", recordProfileView);
 
 // Profile (supports owner JWT, friend ?key=, or approved friend JWT)

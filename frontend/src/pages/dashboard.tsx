@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
   BarChart3,
   Camera,
   Check,
+  Clock,
   Copy,
   ExternalLink,
   Eye,
   EyeOff,
   Globe,
   GripVertical,
+  KeyRound,
   Link2,
   Loader2,
   Lock,
@@ -21,6 +24,7 @@ import {
   Radio,
   RefreshCw,
   Save,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Users,
@@ -34,11 +38,13 @@ import { useAuth } from "@/lib/auth";
 import { PAGE_THEMES, PLATFORMS, formatOpenUrl } from "@/lib/platforms";
 import type {
   ConnectedApps,
+  LinkGroupKey,
   PageThemeKey,
   PlatformKey,
   ProfileLinkItem,
   SocialStats,
   UserProfile,
+  VaultSnippet,
 } from "@/lib/types";
 
 const QUICK_ADD_PLATFORMS: PlatformKey[] = [
@@ -52,6 +58,14 @@ const QUICK_ADD_PLATFORMS: PlatformKey[] = [
   "portfolio",
   "email",
   "custom",
+];
+
+const LINK_GROUPS: { key: LinkGroupKey; label: string }[] = [
+  { key: "all", label: "All / General" },
+  { key: "work", label: "💼 Work" },
+  { key: "social", label: "🌸 Social" },
+  { key: "creator", label: "🎬 Creator" },
+  { key: "shop", label: "🛍️ Shop" },
 ];
 
 export default function Dashboard() {
@@ -71,19 +85,26 @@ export default function Dashboard() {
     showInDiscover: false,
     showFollowersPublic: true,
     shareKey: "",
+    shareKeyExpiresAt: "",
     allowedViewers: "",
     socialStats: {},
     connectedApps: { autoSyncFollowers: true },
+    vaultSnippets: [],
     items: [],
   });
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [checkingHealth, setCheckingHealth] = useState(false);
+  const [healthResults, setHealthResults] = useState<
+    Record<string, { ok: boolean; status: number; faviconUrl: string; message: string }>
+  >({});
   const [syncMessages, setSyncMessages] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedFriend, setCopiedFriend] = useState(false);
+  const [friendExpiryHours, setFriendExpiryHours] = useState<number>(0);
   const [qrOpen, setQrOpen] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
@@ -109,9 +130,13 @@ export default function Dashboard() {
             showInDiscover: Boolean(data.profile.showInDiscover),
             showFollowersPublic: data.profile.showFollowersPublic !== false,
             shareKey: data.profile.shareKey || "",
+            shareKeyExpiresAt: data.profile.shareKeyExpiresAt || "",
             allowedViewers: data.profile.allowedViewers || "",
             socialStats: data.profile.socialStats || {},
             connectedApps: data.profile.connectedApps || { autoSyncFollowers: true },
+            vaultSnippets: Array.isArray(data.profile.vaultSnippets)
+              ? data.profile.vaultSnippets
+              : [],
             items: Array.isArray(data.profile.items) ? data.profile.items : [],
           });
         }
@@ -160,13 +185,22 @@ export default function Dashboard() {
 
   const addLinkItem = (platform: PlatformKey) => {
     const meta = PLATFORMS[platform];
+    const defaultGroup: LinkGroupKey =
+      platform === "linkedin" || platform === "github" || platform === "website" || platform === "portfolio"
+        ? "work"
+        : "social";
     const newItem: ProfileLinkItem = {
       id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title: meta.label,
       url: "",
       platform,
       badgeText: "",
+      linkGroup: defaultGroup,
+      faviconUrl: "",
+      startsAt: "",
+      expiresAt: "",
       clicks: 0,
+      copies: 0,
       enabled: true,
       position: profile.items.length,
     };
@@ -222,6 +256,35 @@ export default function Dashboard() {
     setDragIndex(null);
   };
 
+  const addVaultSnippet = () => {
+    const newSnip: VaultSnippet = {
+      id: `snip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      label: "Quick Snippet",
+      content: "",
+      category: "note",
+      shareWithFriends: false,
+      position: (profile.vaultSnippets || []).length,
+    };
+    setProfile((prev) => ({
+      ...prev,
+      vaultSnippets: [...(prev.vaultSnippets || []), newSnip],
+    }));
+  };
+
+  const updateVaultSnippet = (id: string, patch: Partial<VaultSnippet>) => {
+    setProfile((prev) => ({
+      ...prev,
+      vaultSnippets: (prev.vaultSnippets || []).map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    }));
+  };
+
+  const removeVaultSnippet = (id: string) => {
+    setProfile((prev) => ({
+      ...prev,
+      vaultSnippets: (prev.vaultSnippets || []).filter((s) => s.id !== id),
+    }));
+  };
+
   const copyItemUrl = async (item: ProfileLinkItem) => {
     if (!item.url.trim()) return;
     const fullUrl = formatOpenUrl(item.platform, item.url);
@@ -234,9 +297,18 @@ export default function Dashboard() {
     setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1600);
   };
 
-  const shareUrl = profile.isPrivate && profile.shareKey
-    ? `${window.location.origin}/p/${username}?key=${encodeURIComponent(profile.shareKey)}`
-    : `${window.location.origin}/p/${username}`;
+  const copySnippetText = async (snip: VaultSnippet) => {
+    if (!snip.content.trim()) return;
+    await navigator.clipboard.writeText(snip.content);
+    setCopiedId(`snip-${snip.id}`);
+    toast({ title: `${snip.label} copied!`, description: snip.content });
+    setTimeout(() => setCopiedId((cur) => (cur === `snip-${snip.id}` ? null : cur)), 1600);
+  };
+
+  const shareUrl =
+    profile.isPrivate && profile.shareKey
+      ? `${window.location.origin}/p/${username}?key=${encodeURIComponent(profile.shareKey)}`
+      : `${window.location.origin}/p/${username}`;
 
   const copyPublicUrl = async () => {
     await navigator.clipboard.writeText(shareUrl);
@@ -263,14 +335,24 @@ export default function Dashboard() {
     try {
       const res = await fetch("/api/profile/regenerate-share-key", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ expiresInHours: friendExpiryHours }),
       });
       const data = await res.json();
       if (data.success && data.shareKey) {
-        setProfile((prev) => ({ ...prev, shareKey: data.shareKey }));
+        setProfile((prev) => ({
+          ...prev,
+          shareKey: data.shareKey,
+          shareKeyExpiresAt: data.shareKeyExpiresAt || "",
+        }));
         toast({
           title: "New friend link generated!",
-          description: "Old shared friend links no longer work.",
+          description: data.shareKeyExpiresAt
+            ? `Expires on ${new Date(data.shareKeyExpiresAt).toLocaleString()}`
+            : "Never expires until you rotate it.",
         });
       }
     } catch {
@@ -278,6 +360,47 @@ export default function Dashboard() {
         title: "Could not regenerate link",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleCheckLinksHealth = async () => {
+    if (!token || profile.items.length === 0) return;
+    setCheckingHealth(true);
+    try {
+      const res = await fetch("/api/profile/check-links", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ items: profile.items }),
+      });
+      const data = await res.json();
+      if (data.success && data.results) {
+        setHealthResults(data.results);
+        // Apply auto-fetched favicons back to custom/website items
+        setProfile((prev) => ({
+          ...prev,
+          items: prev.items.map((item) => {
+            const r = data.results[item.id];
+            if (r?.faviconUrl && !item.faviconUrl) {
+              return { ...item, faviconUrl: r.faviconUrl };
+            }
+            return item;
+          }),
+        }));
+        toast({
+          title: "Link health & favicons checked! ✅",
+          description: "Inspect link status badges below and click Save Changes to keep icons.",
+        });
+      }
+    } catch {
+      toast({
+        title: "Health check failed",
+        variant: "destructive",
+      });
+    } finally {
+      setCheckingHealth(false);
     }
   };
 
@@ -346,8 +469,13 @@ export default function Dashboard() {
           showInDiscover: !profile.isPrivate && Boolean(profile.showInDiscover),
           showFollowersPublic: profile.showFollowersPublic !== false,
           allowedViewers: profile.allowedViewers || "",
+          shareKeyExpiresAt: profile.shareKeyExpiresAt || "",
           socialStats: profile.socialStats || {},
           connectedApps: profile.connectedApps || {},
+          vaultSnippets: (profile.vaultSnippets || []).map((s, idx) => ({
+            ...s,
+            position: idx,
+          })),
           items: profile.items.map((item, idx) => ({
             ...item,
             position: idx,
@@ -357,12 +485,16 @@ export default function Dashboard() {
       const data = await res.json();
       if (data.success) {
         if (data.shareKey) {
-          setProfile((prev) => ({ ...prev, shareKey: data.shareKey }));
+          setProfile((prev) => ({
+            ...prev,
+            shareKey: data.shareKey,
+            shareKeyExpiresAt: data.shareKeyExpiresAt ?? prev.shareKeyExpiresAt,
+          }));
         }
         toast({
           title: "Saved & published! ✨",
           description: profile.isPrivate
-            ? "Private profile updated—share with friends using your secret link."
+            ? "Private profile & Copy Vault updated."
             : "Your public Linktree page is updated.",
         });
       } else {
@@ -391,6 +523,7 @@ export default function Dashboard() {
   }
 
   const totalClicks = profile.items.reduce((sum, item) => sum + (item.clicks || 0), 0);
+  const totalCopies = profile.items.reduce((sum, item) => sum + (item.copies || 0), 0);
 
   return (
     <AppLayout>
@@ -398,7 +531,7 @@ export default function Dashboard() {
         {/* Top Header + Analytics + Share Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card border rounded-3xl p-5 shadow-xs">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2">
                 <span>Profilio Studio</span>
                 <Sparkles className="h-5 w-5 text-pink-500" />
@@ -406,7 +539,6 @@ export default function Dashboard() {
               <Link
                 href="/analytics"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-200 text-xs font-extrabold hover:scale-105 transition-transform"
-                title="Open Personal Live Growth Page"
               >
                 <BarChart3 className="h-3.5 w-3.5" />
                 {profile.profileViews || 0} views
@@ -414,20 +546,19 @@ export default function Dashboard() {
               <Link
                 href="/analytics"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-100/80 dark:bg-pink-950/60 text-pink-700 dark:text-pink-200 text-xs font-extrabold hover:scale-105 transition-transform"
-                title="Open Personal Live Growth Page"
               >
                 <MousePointerClick className="h-3.5 w-3.5" />
-                {totalClicks} clicks · Live Growth →
+                {totalClicks} clicks · {totalCopies} copies
               </Link>
             </div>
             <p className="text-sm text-muted-foreground font-medium mt-1">
-              Customize illustrated themes, private friend sharing, connected apps &amp; moving links.
+              Manage your Copy Vault, Context Groups, expiring friend links, and live stats.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-secondary/80 border text-xs font-bold">
-              <span className="truncate max-w-[160px] sm:max-w-[220px] text-foreground">
+              <span className="truncate max-w-[160px] sm:max-w-[210px] text-foreground">
                 {shareUrl}
               </span>
               <button
@@ -450,7 +581,11 @@ export default function Dashboard() {
             </button>
 
             <Link
-              href={profile.isPrivate && profile.shareKey ? `/p/${username}?key=${profile.shareKey}` : `/p/${username}`}
+              href={
+                profile.isPrivate && profile.shareKey
+                  ? `/p/${username}?key=${profile.shareKey}`
+                  : `/p/${username}`
+              }
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border bg-card hover:bg-secondary text-xs font-extrabold transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
@@ -472,7 +607,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
           {/* Left Column */}
           <div className="xl:col-span-7 space-y-6">
-            {/* 1. Profile Identity & Friend-Only Privacy */}
+            {/* 1. Profile Identity & Expiring Friend-Only Privacy */}
             <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -527,28 +662,43 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Secret Friend Share Box when Private is ON */}
+              {/* Secret Friend Share Box with Expiration when Private is ON */}
               {profile.isPrivate && (
                 <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/50 bg-amber-50/80 dark:bg-amber-950/30 p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-xs font-black text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                         <Users className="h-3.5 w-3.5" />
                         <span>Share Private Profile Only With Friends</span>
                       </p>
                       <p className="text-[11px] text-amber-800/80 dark:text-amber-200/75 font-medium mt-0.5">
-                        Anyone without this secret link (or not on your approved list) sees a locked private page.
+                        {profile.shareKeyExpiresAt
+                          ? `Active link expires: ${new Date(profile.shareKeyExpiresAt).toLocaleString()}`
+                          : "Active link never expires until you rotate it."}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleRegenerateShareKey}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-black/30 text-[11px] font-extrabold hover:bg-white cursor-pointer shrink-0"
-                      title="Revoke old friend link and create a new one"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      <span>New Link</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={friendExpiryHours}
+                        onChange={(e) => setFriendExpiryHours(Number(e.target.value))}
+                        aria-label="Friend link expiration"
+                        className="h-8 px-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/90 dark:bg-black/40 text-[11px] font-bold cursor-pointer"
+                      >
+                        <option value={0}>No expiry</option>
+                        <option value={24}>Expire in 24h</option>
+                        <option value={168}>Expire in 7d</option>
+                        <option value={720}>Expire in 30d</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={handleRegenerateShareKey}
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/85 dark:bg-black/30 text-[11px] font-extrabold hover:bg-white cursor-pointer shrink-0"
+                        title="Generate new friend link and revoke the old one"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        <span>New Link</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -675,7 +825,101 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* 2. Connected Apps & Live Follower Sync */}
+            {/* 2. Personal Copy Vault (Quick Copy Snippets) */}
+            <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white text-xs font-black flex items-center justify-center">
+                    <KeyRound className="h-3.5 w-3.5" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-black">Personal Copy Vault</h2>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Save quick-copy snippets (intro blurb, UPI ID, email signature, referral codes). Keep private or share with friends!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={addVaultSnippet}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-100 hover:bg-amber-200/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 text-xs font-extrabold cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Snippet</span>
+                </button>
+              </div>
+
+              {(profile.vaultSnippets || []).length === 0 ? (
+                <div className="rounded-2xl border border-dashed p-6 text-center text-xs text-muted-foreground font-medium">
+                  No snippets yet — tap <strong>Add Snippet</strong> to store text you copy often!
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {(profile.vaultSnippets || []).map((snip) => {
+                    const isCopied = copiedId === `snip-${snip.id}`;
+                    return (
+                      <div
+                        key={snip.id}
+                        className="rounded-2xl border border-amber-200/70 dark:border-amber-800/40 bg-amber-50/30 dark:bg-amber-950/15 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <input
+                            type="text"
+                            value={snip.label}
+                            onChange={(e) => updateVaultSnippet(snip.id, { label: e.target.value })}
+                            placeholder="Label (e.g. Portfolio Intro)"
+                            className="h-9 px-3 rounded-xl border bg-background text-xs font-extrabold flex-1 min-w-[140px]"
+                          />
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={snip.shareWithFriends}
+                                onChange={(e) =>
+                                  updateVaultSnippet(snip.id, { shareWithFriends: e.target.checked })
+                                }
+                                className="rounded accent-amber-600 w-3.5 h-3.5"
+                              />
+                              <span>Share w/ Friends</span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => copySnippetText(snip)}
+                              disabled={!snip.content.trim()}
+                              className="p-2 rounded-lg border bg-card hover:bg-secondary cursor-pointer disabled:opacity-40"
+                              title="Copy snippet"
+                            >
+                              {isCopied ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeVaultSnippet(snip.id)}
+                              className="p-2 rounded-lg border bg-card hover:bg-destructive/10 text-destructive cursor-pointer"
+                              title="Delete snippet"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={snip.content}
+                          onChange={(e) => updateVaultSnippet(snip.id, { content: e.target.value })}
+                          placeholder="Paste your bio blurb, resume link, UPI ID, or promo code..."
+                          className="w-full p-2.5 rounded-xl border bg-background text-xs font-medium resize-none"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* 3. Connected Apps & Live Follower Sync */}
             <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -693,18 +937,26 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleSyncNow}
-                  disabled={syncing}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary hover:bg-secondary/80 text-xs font-extrabold transition-colors cursor-pointer shrink-0 disabled:opacity-60"
-                >
-                  {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                  <span>{syncing ? "Syncing..." : "Sync Live Now"}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/analytics"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border bg-card hover:bg-secondary text-xs font-extrabold"
+                  >
+                    <Activity className="h-3.5 w-3.5 text-primary" />
+                    <span>Live Growth</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSyncNow}
+                    disabled={syncing}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary hover:bg-secondary/80 text-xs font-extrabold transition-colors cursor-pointer shrink-0 disabled:opacity-60"
+                  >
+                    {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                    <span>{syncing ? "Syncing..." : "Sync Live Now"}</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Toggles for live auto-sync & visibility to visitors */}
               <div className="flex flex-wrap gap-3">
                 <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl border bg-background text-xs font-bold cursor-pointer">
                   <input
@@ -729,7 +981,6 @@ export default function Dashboard() {
                 </label>
               </div>
 
-              {/* Connected Handles */}
               <div className="grid sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-secondary/35 border">
                 <div className="space-y-1">
                   <label className="text-xs font-extrabold flex items-center gap-1.5">
@@ -786,13 +1037,13 @@ export default function Dashboard() {
                 <div className="space-y-1">
                   <label className="text-xs font-extrabold flex items-center gap-1.5">
                     <Link2 className="h-3.5 w-3.5 text-pink-500" />
-                    Instagram Graph Token (Optional for Live Auto-Sync)
+                    Your Own Instagram Graph Token (Optional)
                   </label>
                   <input
                     type="password"
                     value={profile.connectedApps?.instagramAccessToken || ""}
                     onChange={(e) => updateApps({ instagramAccessToken: e.target.value })}
-                    placeholder="Paste Meta Business/Creator token"
+                    placeholder="Paste your Meta Business/Creator token"
                     className="w-full h-10 px-3.5 rounded-xl border bg-background text-sm font-semibold"
                   />
                   {syncMessages.instagram && (
@@ -803,7 +1054,6 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Manual / Synced Display Values */}
               <div className="grid sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1">
                   <label className="text-xs font-extrabold text-muted-foreground">
@@ -856,7 +1106,7 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* 3. Illustrated Dual-Shade Theme Picker */}
+            {/* 4. Illustrated Theme Picker */}
             <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-pink-500 text-white text-xs font-black flex items-center justify-center">
@@ -905,18 +1155,36 @@ export default function Dashboard() {
               </div>
             </section>
 
-            {/* 4. Moving Links Builder */}
+            {/* 5. Moving Links Builder with Context Groups, Scheduling & Health Check */}
             <section className="bg-card border rounded-3xl p-6 shadow-xs space-y-5">
-              <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-pink-500 text-white text-xs font-black flex items-center justify-center">
-                  4
-                </span>
-                <div>
-                  <h2 className="text-lg font-black">Your Moving Links</h2>
-                  <p className="text-xs text-muted-foreground font-medium">
-                    Drag cards or tap ↑ ↓ to move links. Add optional follower/subscriber badges on each link!
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-pink-500 text-white text-xs font-black flex items-center justify-center">
+                    4
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-black">Moving Links, Context Groups &amp; Events</h2>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Organize into Work / Social / Creator groups, schedule temporary links &amp; verify link health!
+                    </p>
+                  </div>
                 </div>
+
+                {profile.items.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleCheckLinksHealth}
+                    disabled={checkingHealth}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border bg-secondary/80 hover:bg-secondary text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                  >
+                    {checkingHealth ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                    )}
+                    <span>{checkingHealth ? "Checking..." : "Check Link Health & Icons"}</span>
+                  </button>
+                )}
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -951,6 +1219,7 @@ export default function Dashboard() {
                   profile.items.map((item, idx) => {
                     const meta = PLATFORMS[item.platform] || PLATFORMS.custom;
                     const isCopied = copiedId === item.id;
+                    const health = healthResults[item.id];
 
                     return (
                       <div
@@ -965,7 +1234,7 @@ export default function Dashboard() {
                         } ${!item.enabled ? "opacity-60" : ""}`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
                             <span
                               title="Drag to move"
                               className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground p-1"
@@ -983,7 +1252,7 @@ export default function Dashboard() {
                                 updateItem(item.id, { platform: e.target.value as PlatformKey })
                               }
                               aria-label="Link platform"
-                              className="text-xs font-extrabold bg-secondary rounded-lg px-2.5 py-1.5 border focus:outline-none cursor-pointer"
+                              className="text-xs font-extrabold bg-secondary rounded-lg px-2 py-1.5 border focus:outline-none cursor-pointer"
                             >
                               {QUICK_ADD_PLATFORMS.map((p) => (
                                 <option key={p} value={p}>
@@ -991,9 +1260,37 @@ export default function Dashboard() {
                                 </option>
                               ))}
                             </select>
-                            {(item.clicks ?? 0) > 0 && (
+
+                            <select
+                              value={item.linkGroup || "all"}
+                              onChange={(e) =>
+                                updateItem(item.id, { linkGroup: e.target.value as LinkGroupKey })
+                              }
+                              aria-label="Context group"
+                              className="text-xs font-bold bg-background rounded-lg px-2 py-1.5 border focus:outline-none cursor-pointer"
+                            >
+                              {LINK_GROUPS.map((g) => (
+                                <option key={g.key} value={g.key}>
+                                  {g.label}
+                                </option>
+                              ))}
+                            </select>
+
+                            {((item.clicks ?? 0) > 0 || (item.copies ?? 0) > 0) && (
                               <span className="px-2 py-0.5 rounded-full bg-purple-100/80 dark:bg-purple-900/40 text-purple-700 dark:text-purple-200 text-[10px] font-extrabold">
-                                {item.clicks} clicks
+                                {item.clicks || 0} clicks · {item.copies || 0} copies
+                              </span>
+                            )}
+
+                            {health && (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                  health.ok
+                                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    : "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                }`}
+                              >
+                                {health.message}
                               </span>
                             )}
                           </div>
@@ -1075,6 +1372,30 @@ export default function Dashboard() {
                             placeholder="Badge (e.g. 24K Subs)"
                             className="h-10 px-3.5 rounded-xl border bg-card text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
                           />
+                        </div>
+
+                        {/* Optional Temporary Event Link Schedule */}
+                        <div className="grid sm:grid-cols-2 gap-2.5 pt-1 text-[11px]">
+                          <label className="flex items-center gap-2 text-muted-foreground font-bold">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span>Start (optional):</span>
+                            <input
+                              type="datetime-local"
+                              value={item.startsAt ? item.startsAt.slice(0, 16) : ""}
+                              onChange={(e) => updateItem(item.id, { startsAt: e.target.value })}
+                              className="flex-1 h-8 px-2 rounded-lg border bg-card text-foreground font-semibold"
+                            />
+                          </label>
+                          <label className="flex items-center gap-2 text-muted-foreground font-bold">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span>Expires (optional):</span>
+                            <input
+                              type="datetime-local"
+                              value={item.expiresAt ? item.expiresAt.slice(0, 16) : ""}
+                              onChange={(e) => updateItem(item.id, { expiresAt: e.target.value })}
+                              className="flex-1 h-8 px-2 rounded-lg border bg-card text-foreground font-semibold"
+                            />
+                          </label>
                         </div>
                       </div>
                     );

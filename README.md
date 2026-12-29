@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
   <img src="https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 5" />
-  <img src="https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite 3" />
+  <img src="https://img.shields.io/badge/SQLite_%7C_PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="SQLite and PostgreSQL" />
 </p>
 
 <p>
@@ -30,8 +30,12 @@
 | **🔒 Friend-Only Private Mode** | Toggle **Public** vs **Private** at signup or in the Studio. Private profiles lock out strangers while allowing access via a revocable secret link (`/p/:username?key=...`) or an **Approved Friends** username list. |
 | **📡 Connected Apps & Live Sync** | Auto-sync live follower/karma counts from **GitHub** & **Reddit** (zero API key), **YouTube** (`YOUTUBE_API_KEY`), and **Instagram** (Meta Graph API token), with visitor visibility controls. |
 | **🎨 10 Illustrated Themes** | Full-bleed custom illustrated backdrops with glassmorphic cards: `GTA 6 Vice`, `Doom Slayer`, `Anime Sakura`, `Creator Vibe`, `Cyber Neon`, `Lavender & Pink`, `Cotton Candy`, `Ocean Breeze`, `Matcha & Honey`, and `Midnight Velvet`. |
-| **📊 Built-In Analytics** | Automatic page view and per-link click counters surfaced directly in the Studio header and link cards. |
-| **🔑 Flexible Auth** | Local `bcrypt` + JWT authentication plus optional **Google OAuth 2.0** (`/api/auth/google`). |
+| **🔑 Personal Copy Vault** | Store quick-copy snippets (portfolio blurb, UPI ID, promo codes, resume text) inside Private Mode or share selected snippets with approved friends. |
+| **🗂️ Context Profiles (`?group=`)** | Tag links into `Work`, `Social`, `Creator`, or `Shop` groups so visitors can filter links—or share `/p/username?group=work` directly. |
+| **⏳ Expiring & Event Links** | Set `24h`, `7d`, or `30d` expirations on private friend share links, plus start/end schedules on temporary event links. |
+| **🩺 Health Check & Favicons** | Verify link reachability in one click and auto-fetch site favicons for custom/website links. |
+| **📊 Live Growth & Copy Tracking** | Dedicated private `/analytics` dashboard tracking views, clicks, **copy events**, and connected app followers with growth charts. |
+| **☁️ Dual SQLite & PostgreSQL** | Uses SQLite locally out of the box and automatically switches to **PostgreSQL** (`pg`) whenever `DATABASE_URL` is configured for cloud hosting. |
 
 ---
 
@@ -82,14 +86,16 @@ Copy `backend/.env.example` to `backend/.env` and set your secrets:
 PORT=5000
 JWT_SECRET=your_strong_jwt_secret
 
+# Optional — enables PostgreSQL persistence for cloud hosting (leave blank locally for SQLite)
+DATABASE_URL=
+
 # Optional — enables "Continue with Google"
 # Google Cloud Console Redirect URI: http://localhost:5000/api/auth/google/callback
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# Optional — enhances live subscriber/follower sync
+# Optional — enables live YouTube subscriber sync for all users
 YOUTUBE_API_KEY=
-INSTAGRAM_ACCESS_TOKEN=
 ```
 
 ### 3. Build & Run
@@ -132,10 +138,13 @@ npm run dev:frontend
 | `GET` | `/api/profile/:username` | Optional | Fetch profile (`?key=<shareKey>`, owner JWT, or approved friend JWT required when `isPrivate=1`). |
 | `POST` | `/api/profile/save` | Bearer JWT | Save profile info, privacy settings, theme, stats, connected apps, and ordered `items`. |
 | `POST` | `/api/profile/sync-stats` | Bearer JWT | Pull live follower/subscriber/karma counts from connected platforms. |
-| `POST` | `/api/profile/regenerate-share-key` | Bearer JWT | Rotate `shareKey` and immediately revoke old friend share links. |
+| `POST` | `/api/profile/regenerate-share-key` | Bearer JWT | Rotate `shareKey` (with optional `expiresInHours`) and revoke old links. |
+| `POST` | `/api/profile/check-links` | Bearer JWT | Check reachability and auto-fetch favicons for profile links. |
+| `GET` | `/api/profile/analytics/me` | Bearer JWT | Personal live growth summary, history snapshots, clicks & copies. |
 | `GET` | `/api/profile/discover` | Public | List public profiles that explicitly opted into discovery. |
 | `POST` | `/api/profile/:username/view` | Public | Increment profile view counter. |
 | `POST` | `/api/profile/link/:id/click` | Public | Increment click counter for a specific link item. |
+| `POST` | `/api/profile/link/:id/copy` | Public | Increment copy counter for a specific link item. |
 | `GET` | `/api/health` | Public | Server health check. |
 
 ---
