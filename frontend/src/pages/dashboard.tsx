@@ -403,14 +403,22 @@ export default function Dashboard() {
                 <span>Profilio Studio</span>
                 <Sparkles className="h-5 w-5 text-pink-500" />
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-200 text-xs font-extrabold">
+              <Link
+                href="/analytics"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-100/80 dark:bg-purple-950/60 text-purple-700 dark:text-purple-200 text-xs font-extrabold hover:scale-105 transition-transform"
+                title="Open Personal Live Growth Page"
+              >
                 <BarChart3 className="h-3.5 w-3.5" />
                 {profile.profileViews || 0} views
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-100/80 dark:bg-pink-950/60 text-pink-700 dark:text-pink-200 text-xs font-extrabold">
+              </Link>
+              <Link
+                href="/analytics"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pink-100/80 dark:bg-pink-950/60 text-pink-700 dark:text-pink-200 text-xs font-extrabold hover:scale-105 transition-transform"
+                title="Open Personal Live Growth Page"
+              >
                 <MousePointerClick className="h-3.5 w-3.5" />
-                {totalClicks} clicks
-              </span>
+                {totalClicks} clicks · Live Growth →
+              </Link>
             </div>
             <p className="text-sm text-muted-foreground font-medium mt-1">
               Customize illustrated themes, private friend sharing, connected apps &amp; moving links.

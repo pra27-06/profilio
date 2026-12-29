@@ -8,6 +8,7 @@ const {
   getDiscover,
   syncStats,
   regenerateShareKey,
+  getMyAnalytics,
   recordProfileView,
   recordLinkClick,
 } = require("../controllers/profileController");
@@ -23,6 +24,7 @@ function optionalUpload(req, res, next) {
 router.post("/save", authMiddleware, optionalUpload, saveProfile);
 router.post("/sync-stats", authMiddleware, syncStats);
 router.post("/regenerate-share-key", authMiddleware, regenerateShareKey);
+router.get("/analytics/me", authMiddleware, getMyAnalytics);
 
 // Public opt-in creators list
 router.get("/discover", getDiscover);

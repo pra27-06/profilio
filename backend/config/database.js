@@ -81,6 +81,21 @@ db.serialize(() => {
     )
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS stats_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      userId INTEGER NOT NULL,
+      profileViews INTEGER DEFAULT 0,
+      totalClicks INTEGER DEFAULT 0,
+      githubFollowers TEXT DEFAULT '',
+      youtubeSubscribers TEXT DEFAULT '',
+      instagramFollowers TEXT DEFAULT '',
+      websiteVisitors TEXT DEFAULT '',
+      recordedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(userId) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
   ensureColumns("users", [
     ["googleId", "TEXT"],
     ["email", "TEXT"],

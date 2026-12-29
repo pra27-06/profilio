@@ -121,6 +121,61 @@ function deriveConnectedApps(existingApps, items) {
   return next;
 }
 
+function parseCompactNumber(val) {
+  const s = String(val || "").trim().toUpperCase().replace(/,/g, "");
+  if (!s) return null;
+  const m = s.match(/^([\d.]+)\s*([KM])?/);
+  if (!m) return null;
+  const num = parseFloat(m[1]);
+  if (!Number.isFinite(num)) return null;
+  if (m[2] === "M") return Math.round(num * 1_000_000);
+  if (m[2] === "K") return Math.round(num * 1_000);
+  return Math.round(num);
+}
+
+function recordStatsSnapshot(userId) {
+  if (!userId) return;
+  db.get(
+    `SELECT u.profileViews, u.socialStats, COALESCE((SELECT SUM(clicks) FROM profile_items WHERE userId = u.id), 0) AS totalClicks
+     FROM users u WHERE u.id = ?`,
+    [userId],
+    (err, row) => {
+      if (err || !row) return;
+      const stats = safeParseJson(row.socialStats, {});
+      const profileViews = Number(row.profileViews || 0);
+      const totalClicks = Number(row.totalClicks || 0);
+      const gh = String(stats.githubFollowers || "");
+      const yt = String(stats.youtubeSubscribers || "");
+      const ig = String(stats.instagramFollowers || "");
+      const web = String(stats.websiteVisitors || "");
+
+      db.get(
+        `SELECT * FROM stats_history WHERE userId = ? ORDER BY id DESC LIMIT 1`,
+        [userId],
+        (histErr, last) => {
+          if (histErr) return;
+          if (
+            last &&
+            Number(last.profileViews) === profileViews &&
+            Number(last.totalClicks) === totalClicks &&
+            String(last.githubFollowers || "") === gh &&
+            String(last.youtubeSubscribers || "") === yt &&
+            String(last.instagramFollowers || "") === ig &&
+            String(last.websiteVisitors || "") === web
+          ) {
+            return;
+          }
+          db.run(
+            `INSERT INTO stats_history (userId, profileViews, totalClicks, githubFollowers, youtubeSubscribers, instagramFollowers, websiteVisitors)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [userId, profileViews, totalClicks, gh, yt, ig, web]
+          );
+        }
+      );
+    }
+  );
+}
+
 // ==========================
 // SAVE PROFILE
 // ==========================
@@ -293,12 +348,14 @@ const saveProfile = (req, res) => {
               return res.status(500).json({ success: false, message: "Unable to save links" });
             }
 
-            const finish = () =>
+            const finish = () => {
+              recordStatsSnapshot(user.id);
               res.json({
                 success: true,
                 shareKey,
                 message: "Profile saved successfully!",
               });
+            };
 
             if (row) {
               db.run(
@@ -438,7 +495,7 @@ const getProfile = (req, res) => {
                 JSON.stringify(socialStats),
                 JSON.stringify(connectedApps),
                 row.id,
-              ]);
+              ], () => recordStatsSnapshot(row.id));
             } catch {
               // Keep existing stats if sync fails
             }
@@ -537,6 +594,7 @@ const syncStats = (req, res) => {
         if (saveErr) {
           return res.status(500).json({ success: false, message: "Could not save synced stats" });
         }
+        recordStatsSnapshot(user.id);
         return res.json({
           success: true,
           socialStats: result.socialStats,
@@ -618,18 +676,152 @@ const getDiscover = (_req, res) => {
 };
 
 // ==========================
+// PERSONAL LIVE GROWTH & ANALYTICS (Owner Only)
+// ==========================
+const getMyAnalytics = (req, res) => {
+  const username = req.user?.username;
+  if (!username) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  const shouldSync = req.query.sync === "1";
+
+  db.get("SELECT * FROM users WHERE username = ?", [username], async (err, user) => {
+    if (err || !user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    let socialStats = safeParseJson(user.socialStats, {});
+    let connectedApps = safeParseJson(user.connectedApps, {});
+    let syncReport = null;
+
+    if (shouldSync) {
+      try {
+        const synced = await syncConnectedStats({ connectedApps, socialStats });
+        socialStats = synced.socialStats;
+        connectedApps = { ...connectedApps, lastSyncedAt: synced.syncedAt };
+        syncReport = synced.report;
+        await new Promise((resolve) => {
+          db.run(
+            "UPDATE users SET socialStats=?, connectedApps=? WHERE id=?",
+            [JSON.stringify(socialStats), JSON.stringify(connectedApps), user.id],
+            () => resolve()
+          );
+        });
+      } catch {
+        // Keep current values
+      }
+    }
+
+    db.all(
+      `SELECT id, title, url, platform, badgeText, clicks, enabled, position
+       FROM profile_items WHERE userId = ? ORDER BY clicks DESC, position ASC`,
+      [user.id],
+      (itemsErr, itemRows) => {
+        if (itemsErr) {
+          return res.status(500).json({ success: false, message: "Database Error" });
+        }
+
+        const links = (itemRows || []).map((r) => ({
+          id: String(r.id),
+          title: r.title,
+          url: normalizeLinkUrl(r.platform || "custom", r.url),
+          platform: r.platform || "custom",
+          badgeText: r.badgeText || "",
+          clicks: Number(r.clicks || 0),
+          enabled: Boolean(r.enabled),
+        }));
+
+        const totalClicks = links.reduce((sum, l) => sum + l.clicks, 0);
+        const profileViews = Number(user.profileViews || 0);
+
+        recordStatsSnapshot(user.id);
+
+        db.all(
+          `SELECT id, profileViews, totalClicks, githubFollowers, youtubeSubscribers, instagramFollowers, websiteVisitors, recordedAt
+           FROM stats_history WHERE userId = ? ORDER BY id DESC LIMIT 30`,
+          [user.id],
+          (histErr, histRows) => {
+            if (histErr) {
+              return res.status(500).json({ success: false, message: "Database Error" });
+            }
+
+            const history = [...(histRows || [])].reverse();
+            const first = history[0];
+            const calcNumDelta = (curStr, oldStr) => {
+              const c = parseCompactNumber(curStr);
+              const o = parseCompactNumber(oldStr);
+              if (c === null || o === null) return 0;
+              return c - o;
+            };
+
+            const deltas = {
+              views: first ? profileViews - Number(first.profileViews || 0) : 0,
+              clicks: first ? totalClicks - Number(first.totalClicks || 0) : 0,
+              github: first ? calcNumDelta(socialStats.githubFollowers, first.githubFollowers) : 0,
+              youtube: first
+                ? calcNumDelta(socialStats.youtubeSubscribers, first.youtubeSubscribers)
+                : 0,
+              instagram: first
+                ? calcNumDelta(socialStats.instagramFollowers, first.instagramFollowers)
+                : 0,
+            };
+
+            const safeApps = {
+              githubHandle: connectedApps.githubHandle || "",
+              youtubeHandle: connectedApps.youtubeHandle || "",
+              instagramHandle: connectedApps.instagramHandle || "",
+              redditHandle: connectedApps.redditHandle || "",
+              hasInstagramToken: Boolean(
+                connectedApps.instagramAccessToken || process.env.INSTAGRAM_ACCESS_TOKEN
+              ),
+              hasYoutubeKey: Boolean(process.env.YOUTUBE_API_KEY),
+              autoSyncFollowers: Boolean(connectedApps.autoSyncFollowers),
+              lastSyncedAt: connectedApps.lastSyncedAt || "",
+            };
+
+            return res.json({
+              success: true,
+              summary: {
+                username: user.username,
+                name: user.name || user.username,
+                profileViews,
+                totalClicks,
+                activeLinksCount: links.filter((l) => l.enabled).length,
+                isPrivate: Boolean(user.isPrivate),
+                shareKey: user.shareKey || "",
+                topLink: links[0] || null,
+              },
+              socialStats,
+              connectedApps: safeApps,
+              syncReport,
+              links,
+              history,
+              deltas,
+            });
+          }
+        );
+      }
+    );
+  });
+};
+
+// ==========================
 // ANALYTICS: VIEW & CLICK
 // ==========================
 const recordProfileView = (req, res) => {
   const { username } = req.params;
-  db.run(
-    `UPDATE users SET profileViews = COALESCE(profileViews, 0) + 1 WHERE username = ?`,
-    [username],
-    (err) => {
-      if (err) return res.status(500).json({ success: false });
-      return res.json({ success: true });
-    }
-  );
+  db.get("SELECT id FROM users WHERE username = ?", [username], (err, u) => {
+    if (err || !u) return res.json({ success: true });
+    db.run(
+      `UPDATE users SET profileViews = COALESCE(profileViews, 0) + 1 WHERE id = ?`,
+      [u.id],
+      () => {
+        recordStatsSnapshot(u.id);
+        return res.json({ success: true });
+      }
+    );
+  });
 };
 
 const recordLinkClick = (req, res) => {
@@ -637,9 +829,13 @@ const recordLinkClick = (req, res) => {
   if (!Number.isFinite(id)) {
     return res.json({ success: true });
   }
-  db.run(`UPDATE profile_items SET clicks = COALESCE(clicks, 0) + 1 WHERE id = ?`, [id], () =>
-    res.json({ success: true })
-  );
+  db.get("SELECT userId FROM profile_items WHERE id = ?", [id], (err, item) => {
+    if (err || !item) return res.json({ success: true });
+    db.run(`UPDATE profile_items SET clicks = COALESCE(clicks, 0) + 1 WHERE id = ?`, [id], () => {
+      recordStatsSnapshot(item.userId);
+      return res.json({ success: true });
+    });
+  });
 };
 
 module.exports = {
@@ -648,6 +844,7 @@ module.exports = {
   getDiscover,
   syncStats,
   regenerateShareKey,
+  getMyAnalytics,
   recordProfileView,
   recordLinkClick,
 };

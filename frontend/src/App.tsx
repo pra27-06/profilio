@@ -7,6 +7,7 @@ import Login from "@/pages/login";
 import Register from "@/pages/register";
 import GoogleCallback from "@/pages/google-callback";
 import Dashboard from "@/pages/dashboard";
+import Analytics from "@/pages/analytics";
 import Preview from "@/pages/preview";
 import Settings from "@/pages/settings";
 import PublicProfile from "@/pages/public-profile";
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/register" component={Register} />
             <Route path="/google-callback" component={GoogleCallback} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/analytics" component={Analytics} />
             <Route path="/preview" component={Preview} />
             <Route path="/settings" component={Settings} />
             <Route path="/sample/:username" component={SampleProfile} />
