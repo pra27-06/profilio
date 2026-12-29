@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
+  Activity,
   ArrowRight,
+  Copy,
   ExternalLink,
   Heart,
   LayoutDashboard,
+  Lock,
   Moon,
+  Palette,
   Sparkles,
   Sun,
   Users,
@@ -130,12 +134,11 @@ export default function Home() {
         const idx = THEME_FLOW_ORDER.indexOf(prev);
         return THEME_FLOW_ORDER[(idx + 1) % THEME_FLOW_ORDER.length];
       });
-    }, 3800);
+    }, 1500);
     return () => clearInterval(id);
   }, [autoFlowThemes]);
 
   const handleManualThemeSelect = (nextTheme: PageThemeKey) => {
-    setAutoFlowThemes(false);
     setDemoTheme(nextTheme);
   };
 
@@ -328,14 +331,20 @@ export default function Home() {
         {/* SECTION 1: Clean Airy Hero on a Pretty Cloud + Alice 3D Interactive Smartphone */}
         <section className="relative py-1 sm:py-3">
           <div className="relative z-20 grid lg:grid-cols-12 gap-8 lg:gap-8 items-start">
-            {/* Left Hero Copy (clean text, balanced vertical position) */}
-            <div className="lg:col-span-6 lg:pt-14 animate-soft-pop text-center lg:text-left space-y-5">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#272044]/85 backdrop-blur-xl border border-[#E9C77B]/50 shadow-xs text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B]">
+            {/* Left Hero Copy + Rich 2x2 Interactive Bento Cards */}
+            <div className="lg:col-span-6 lg:pt-5 animate-soft-pop text-center lg:text-left space-y-4 relative">
+              {/* Subtle soft mist glow behind Hero typography so text stays crisp against vivid theme illustrations */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-4 rounded-[3rem] bg-white/45 dark:bg-[#111025]/45 blur-2xl -z-10"
+              />
+
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 dark:bg-[#272044]/90 backdrop-blur-xl border border-[#E9C77B]/55 shadow-xs text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B]">
                 <Sparkles className="h-3.5 w-3.5 text-[#E9C77B]" />
                 <span>Your Smart Link Hub &amp; Private Vault</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-black tracking-tight leading-[1.08] font-editorial italic text-[#231942] dark:text-[#F6F0FF]">
+              <h1 className="text-4xl sm:text-5xl xl:text-[3.4rem] font-black tracking-tight leading-[1.06] font-editorial italic text-[#231942] dark:text-[#F6F0FF] drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)] dark:drop-shadow-none">
                 Your Little{" "}
                 <span className="font-script not-italic text-5xl sm:text-6xl bg-gradient-to-r from-[#5a3d8c] via-[#b83280] to-[#b87d14] dark:from-[#BBA8FF] dark:via-[#F5BFD4] dark:to-[#E9C77B] bg-clip-text text-transparent">
                   World.
@@ -343,20 +352,16 @@ export default function Home() {
                 <span className="block sm:inline">One Magical Link.</span>
               </h1>
 
-              <p className="font-cute text-base sm:text-lg text-[#4b3c6b] dark:text-[#E2D9FF] leading-relaxed max-w-xl mx-auto lg:mx-0 font-semibold">
+              <p className="font-cute text-base sm:text-lg text-[#2e2347] dark:text-[#F0E9FF] leading-relaxed max-w-xl mx-auto lg:mx-0 font-bold">
                 All your favorite links, memories, and personal essentials — beautifully organized in one enchanted place.
-              </p>
-
-              <p className="text-xs font-extrabold tracking-wide uppercase text-[#65508D]/85 dark:text-[#BBA8FF]">
-                Your identity. Your links. Your little universe.
               </p>
 
               {/* Primary & Secondary CTAs + Claim Username */}
               {!isAuthenticated ? (
-                <div className="space-y-3 pt-1">
+                <div className="space-y-2.5">
                   <form
                     onSubmit={handleClaim}
-                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-lg mx-auto lg:mx-0 bg-white/90 dark:bg-[#272044]/85 backdrop-blur-xl p-1.5 rounded-3xl sm:rounded-full border border-white/90 dark:border-[#E9C77B]/35 shadow-md"
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-lg mx-auto lg:mx-0 bg-white/95 dark:bg-[#272044]/90 backdrop-blur-xl p-1.5 rounded-3xl sm:rounded-full border border-white/95 dark:border-[#E9C77B]/40 shadow-lg"
                   >
                     <div className="flex items-center flex-1 min-w-0 pl-3.5 pr-1 py-1.5">
                       <span className="text-xs sm:text-sm font-bold text-muted-foreground select-none shrink-0">
@@ -380,17 +385,17 @@ export default function Home() {
                     </button>
                   </form>
 
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
                     <a
                       href="#magic-story"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md border border-white/85 dark:border-[#BBA8FF]/30 text-xs font-extrabold text-[#65508D] dark:text-[#F6F0FF] hover:scale-105 transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#272044]/85 backdrop-blur-md border border-white/90 dark:border-[#BBA8FF]/35 text-xs font-extrabold text-[#65508D] dark:text-[#F6F0FF] hover:scale-105 transition shadow-xs"
                     >
                       <Wand2 className="h-3.5 w-3.5 text-[#E9C77B]" />
                       <span>Explore the Magic</span>
                     </a>
                     <Link
                       href="/sample/alice_morgan"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md border border-white/85 dark:border-[#E9C77B]/30 text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:scale-105 transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 dark:bg-[#272044]/85 backdrop-blur-md border border-white/90 dark:border-[#E9C77B]/35 text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:scale-105 transition shadow-xs"
                     >
                       <span>Explore Sample Profile</span>
                       <ExternalLink className="h-3 w-3" />
@@ -398,7 +403,7 @@ export default function Home() {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                   <Link
                     href="/dashboard"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white font-extrabold shadow-lg hover:scale-105 transition-all"
@@ -408,13 +413,103 @@ export default function Home() {
                   </Link>
                   <a
                     href="#magic-story"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/80 dark:bg-white/10 border border-white/85 dark:border-[#BBA8FF]/30 font-extrabold hover:scale-105 transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/85 dark:bg-[#272044]/85 border border-white/90 dark:border-[#BBA8FF]/35 font-extrabold hover:scale-105 transition-all"
                   >
                     <Wand2 className="h-4 w-4 text-[#E9C77B]" />
                     <span>Explore the Magic</span>
                   </a>
                 </div>
               )}
+
+              {/* Rich 2x2 Interactive Bento Cards Filling the Left Hero Space */}
+              <div className="grid grid-cols-2 gap-3 pt-2 text-left">
+                {/* 1. Live Flowing Theme Indicator Card */}
+                <a
+                  href="#magic-story"
+                  className="group relative overflow-hidden rounded-2xl border border-white/85 dark:border-[#E9C77B]/35 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#65508D] dark:text-[#E9C77B]">
+                      <Palette className="h-3 w-3" />
+                      Live Theme Flow
+                    </span>
+                    <span
+                      className={`w-5 h-5 rounded-full bg-gradient-to-br ${PAGE_THEMES[demoTheme].swatch} flex items-center justify-center text-[11px] shadow-xs`}
+                    >
+                      {PAGE_THEMES[demoTheme].emoji}
+                    </span>
+                  </div>
+                  <p className="text-xs font-black text-[#231942] dark:text-[#F6F0FF] truncate">
+                    {PAGE_THEMES[demoTheme].label}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground font-semibold truncate">
+                    {PAGE_THEMES[demoTheme].vibe}
+                  </p>
+                </a>
+
+                {/* 2. 1-Tap Copy & Open Card */}
+                <button
+                  type="button"
+                  onClick={copyAllDemo}
+                  className="group text-left rounded-2xl border border-white/85 dark:border-[#BBA8FF]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-pink-600 dark:text-[#F5BFD4]">
+                      <Copy className="h-3 w-3" />
+                      Instant Copy
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-pink-100 dark:bg-pink-950/60 text-[9px] font-black text-pink-700 dark:text-pink-200">
+                      Try Tap
+                    </span>
+                  </div>
+                  <p className="text-xs font-black text-[#231942] dark:text-[#F6F0FF]">
+                    Zero App-Hopping
+                  </p>
+                  <p className="text-[11px] text-muted-foreground font-semibold truncate">
+                    Open, reorder ↑↓ &amp; Copy All
+                  </p>
+                </button>
+
+                {/* 3. Private Vault & Documents */}
+                <a
+                  href="#vault-locket"
+                  className="group rounded-2xl border border-white/85 dark:border-[#E9C77B]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-[#E9C77B]">
+                      <Lock className="h-3 w-3" />
+                      Personal Vault
+                    </span>
+                    <span className="text-[10px] font-black text-muted-foreground">Private</span>
+                  </div>
+                  <p className="text-xs font-black text-[#231942] dark:text-[#F6F0FF]">
+                    IDs, Signature &amp; PAN
+                  </p>
+                  <p className="text-[11px] text-muted-foreground font-semibold truncate">
+                    Owner-only + expiring ?key=
+                  </p>
+                </a>
+
+                {/* 4. Live Growth Sync */}
+                <a
+                  href="#growth-observatory"
+                  className="group rounded-2xl border border-white/85 dark:border-[#A9D8F5]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
+                      <Activity className="h-3 w-3" />
+                      Live Growth
+                    </span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  </div>
+                  <p className="text-xs font-black text-[#231942] dark:text-[#F6F0FF]">
+                    Auto Follower Sync
+                  </p>
+                  <p className="text-[11px] text-muted-foreground font-semibold truncate">
+                    YouTube, GitHub, Reddit &amp; IG
+                  </p>
+                </a>
+              </div>
             </div>
 
             {/* Right Interactive 3D Floating Smartphone (Alice Morgan Sample Demo) */}

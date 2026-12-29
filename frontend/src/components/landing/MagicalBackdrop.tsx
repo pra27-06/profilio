@@ -10,16 +10,16 @@ interface MagicalBackdropProps {
 }
 
 const THEME_WASH: Record<PageThemeKey, string> = {
-  lavender: "from-[#DCCBFF]/55 via-[#FFE5F0]/45 to-[#D8EDFF]/50",
-  creator: "from-[#FDBA74]/40 via-[#F5BFD4]/45 to-[#C084FC]/45",
-  anime: "from-[#FBCFE8]/55 via-[#E9D5FF]/45 to-[#A5B4FC]/45",
-  gta6: "from-pink-500/35 via-purple-600/30 to-cyan-400/35",
-  doom: "from-rose-500/32 via-amber-500/25 to-purple-900/35",
-  blush: "from-[#FECDD3]/55 via-[#FFE5F0]/45 to-[#FDE68A]/40",
-  sky: "from-[#BAE6FD]/55 via-[#D8EDFF]/45 to-[#A7F3D0]/40",
-  matcha: "from-[#BBF7D0]/55 via-[#D6F3E5]/45 to-[#FDE68A]/35",
-  cyberpunk: "from-lime-400/28 via-violet-500/32 to-fuchsia-500/30",
-  midnight: "from-indigo-500/38 via-purple-600/34 to-pink-500/30",
+  lavender: "from-[#DCCBFF]/45 via-[#FFE5F0]/30 to-[#D8EDFF]/40",
+  creator: "from-[#FDBA74]/35 via-[#F5BFD4]/35 to-[#C084FC]/35",
+  anime: "from-[#FBCFE8]/45 via-[#E9D5FF]/35 to-[#A5B4FC]/35",
+  gta6: "from-pink-500/28 via-purple-600/22 to-cyan-400/28",
+  doom: "from-rose-500/25 via-amber-500/20 to-purple-900/25",
+  blush: "from-[#FECDD3]/45 via-[#FFE5F0]/35 to-[#FDE68A]/30",
+  sky: "from-[#BAE6FD]/45 via-[#D8EDFF]/35 to-[#A7F3D0]/30",
+  matcha: "from-[#BBF7D0]/45 via-[#D6F3E5]/35 to-[#FDE68A]/25",
+  cyberpunk: "from-lime-400/22 via-violet-500/25 to-fuchsia-500/22",
+  midnight: "from-indigo-500/30 via-purple-600/26 to-pink-500/22",
 };
 
 export function MagicalBackdrop({ isDark, activeTheme }: MagicalBackdropProps) {
@@ -39,12 +39,12 @@ export function MagicalBackdrop({ isDark, activeTheme }: MagicalBackdropProps) {
     <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
       {/* Base Daylight / Twilight Canvas */}
       <div
-        className={`absolute inset-0 transition-colors duration-1000 ${
+        className={`absolute inset-0 transition-colors duration-700 ${
           isDark ? "bg-[#111025]" : "bg-[#FFFDFB]"
         }`}
       />
 
-      {/* Smooth Crossfading Illustrated Theme Layers Flowing Behind the Entire Page */}
+      {/* Vivid Flowing Illustrated Theme Backdrop (synced 1:1 with live preview) */}
       {themeKeys.map((key) => {
         const t = PAGE_THEMES[key];
         const active = key === activeTheme;
@@ -52,53 +52,34 @@ export function MagicalBackdrop({ isDark, activeTheme }: MagicalBackdropProps) {
           <div
             key={key}
             style={{ backgroundImage: `url(${t.bgImage})` }}
-            className={`absolute -inset-8 bg-cover bg-center blur-md transition-all duration-[1400ms] ease-in-out ${
+            className={`absolute -inset-4 bg-cover bg-center blur-[2px] transition-all duration-700 ease-in-out ${
               active
                 ? isDark
-                  ? "opacity-45 scale-105"
-                  : "opacity-38 scale-105"
+                  ? "opacity-65 scale-[1.03]"
+                  : "opacity-58 scale-[1.03]"
                 : "opacity-0 scale-100"
             }`}
           />
         );
       })}
 
-      {/* Readability Veil Keeping Foreground Copy Razor-Sharp */}
+      {/* Balanced Soft Veil for Clean Typography Readability */}
       <div
-        className={`absolute inset-0 transition-colors duration-1000 ${
+        className={`absolute inset-0 transition-colors duration-700 ${
           isDark
-            ? "bg-gradient-to-b from-[#111025]/70 via-[#1c1638]/64 to-[#272044]/76"
-            : "bg-gradient-to-b from-[#FFFDFB]/72 via-[#FFFDFB]/58 to-[#FFFDFB]/72"
+            ? "bg-gradient-to-b from-[#111025]/48 via-[#1c1638]/34 to-[#272044]/52"
+            : "bg-gradient-to-b from-[#FFFDFB]/52 via-[#FFFDFB]/32 to-[#FFFDFB]/48"
         }`}
       />
 
-      {/* Flowing Theme Color Wash */}
+      {/* Theme Dual-Shade Color Wash */}
       <div
-        className={`absolute inset-0 bg-gradient-to-br transition-all duration-[1200ms] ${
+        className={`absolute inset-0 bg-gradient-to-br transition-all duration-700 ${
           THEME_WASH[activeTheme] || THEME_WASH.lavender
         }`}
       />
 
-      {/* Soft Ambient Flowing Aurora Orbs */}
-      <div
-        className={`absolute -top-32 -left-24 w-[32rem] h-[32rem] rounded-full blur-3xl animate-aurora transition-colors duration-1000 ${
-          isDark ? "bg-[#39315F]/45" : "bg-[#DCCBFF]/45"
-        }`}
-      />
-      <div
-        className={`absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full blur-3xl animate-aurora transition-colors duration-1000 ${
-          isDark ? "bg-[#DBA7D5]/18" : "bg-[#F5BFD4]/40"
-        }`}
-        style={{ animationDelay: "3.5s" }}
-      />
-      <div
-        className={`absolute -bottom-32 left-1/3 w-[30rem] h-[26rem] rounded-full blur-3xl animate-aurora transition-colors duration-1000 ${
-          isDark ? "bg-[#A9D8F5]/14" : "bg-[#D8EDFF]/45"
-        }`}
-        style={{ animationDelay: "6.8s" }}
-      />
-
-      {/* Lazy-loaded 3D Stardust Shifting With the Active Theme */}
+      {/* Lazy-loaded 3D Soft Stardust & Fireflies */}
       {enable3D && (
         <Suspense fallback={null}>
           <FairytaleCanvas3D isDark={isDark} activeTheme={activeTheme} />
