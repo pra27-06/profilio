@@ -145,7 +145,6 @@ export default function Login() {
         </p>
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground">
-          All Ages · Family-Safe ·{" "}
           <Link href="/privacy" className="underline hover:text-foreground">Privacy</Link> ·{" "}
           <Link href="/terms" className="underline hover:text-foreground">Terms</Link> ·{" "}
           <Link href="/cookies" className="underline hover:text-foreground">Cookies</Link>

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import {
   ArrowRight,
+  BookOpen,
+  Clock,
   Copy,
   FolderLock,
   Globe,
@@ -11,6 +13,7 @@ import {
   Pause,
   Play,
   Radio,
+  ShieldCheck,
   Sparkles,
   Wand2,
 } from "lucide-react";
@@ -31,6 +34,7 @@ interface StoryChapter {
   step: string;
   charmTitle: string;
   emoji: string;
+  doriWhisper: string;
   storyTitle: string;
   storySubtitle: string;
   glowGradient: string;
@@ -41,67 +45,72 @@ interface StoryChapter {
 const CHAPTERS: StoryChapter[] = [
   {
     key: "links",
-    step: "Chapter 1",
-    charmTitle: "One-Tap Link Magic",
+    step: "Chapter I",
+    charmTitle: "The Magic of Links",
     emoji: "✨",
+    doriWhisper: "One tap opens or copies!",
     storyTitle: "Once upon a tap, zero app-hopping!",
     storySubtitle:
-      "Gather your YouTube, Instagram, LinkedIn, GitHub & custom links on one dreamy ribbon—open any account or copy everything in one cute tap.",
-    glowGradient: "from-violet-500 to-fuchsia-500",
+      "Gather every link in one glowing formation—open in 1 tap, Copy All, drag/reorder ↑ ↓, filter by Context Profiles, schedule Temporary Event links, auto-fetch favicons & run Health Checks.",
+    glowGradient: "from-[#533c80] via-[#7a4b9e] to-[#a84276]",
     orbYPercent: 10,
     offsetX: -18,
   },
   {
     key: "themes",
-    step: "Chapter 2",
-    charmTitle: "Dreamy Worlds & Themes",
+    step: "Chapter II",
+    charmTitle: "The Ten Kingdoms",
     emoji: "🎨",
-    storyTitle: "Pick a storybook world that feels like you!",
+    doriWhisper: "Cast a theme shimmer!",
+    storyTitle: "Enter ten enchanted worlds that feel like you!",
     storySubtitle:
-      "Tap any dual-shade illustrated theme below and watch both this story card and the live phone preview transform magically.",
-    glowGradient: "from-pink-500 to-rose-500",
+      "Click any portal below to weave its colors, illustrated artwork, and sky mood directly into Alice's live 3D phone preview and the magical world around you.",
+    glowGradient: "from-[#9a4673] via-[#7c4d99] to-[#b87d14]",
     orbYPercent: 30,
     offsetX: 20,
   },
   {
     key: "vault",
-    step: "Chapter 3",
-    charmTitle: "Secret Locker & Vault",
+    step: "Chapter III",
+    charmTitle: "Enchanted Locker",
     emoji: "🔒",
-    storyTitle: "Keep treasures private, share only with friends!",
+    doriWhisper: "Safe & key-protected!",
+    storyTitle: "Treasures protected by your golden key!",
     storySubtitle:
-      "Switch between Public & Private anytime in Settings, share expiring ?key= friend links, and lock Signatures, PAN cards & IDs inside your Personal Vault.",
-    glowGradient: "from-amber-500 to-orange-500",
+      "Keep Signatures, PAN cards, IDs & PDFs inside your owner-only Personal Vault (/vault), switch Public ↔ Private anytime in Settings, and share expiring ?key= friend portals.",
+    glowGradient: "from-[#9c6712] to-[#9a4673]",
     orbYPercent: 50,
     offsetX: -16,
   },
   {
     key: "live",
-    step: "Chapter 4",
-    charmTitle: "Live Growth Sparkles",
+    step: "Chapter IV",
+    charmTitle: "Celestial Growth",
     emoji: "📡",
-    storyTitle: "Watch your audience sparkle in real time!",
+    doriWhisper: "Watch stars rise live!",
+    storyTitle: "Watch your little universe sparkle!",
     storySubtitle:
-      "Connect YouTube, GitHub, Reddit & Instagram to watch live followers, karma, clicks & copy counts bloom in your Live Growth Booth.",
-    glowGradient: "from-emerald-500 to-cyan-500",
+      "Connect YouTube (Data API v3), GitHub, Reddit, and Instagram in your Live Growth Booth (/analytics) to watch views, clicks, copies & followers shine together.",
+    glowGradient: "from-[#2d6f8e] via-[#533c80] to-[#9c6712]",
     orbYPercent: 70,
     offsetX: 18,
   },
   {
     key: "start",
-    step: "Chapter 5",
+    step: "Chapter V",
     charmTitle: "Begin Your Story",
     emoji: "🌸",
-    storyTitle: "Ready to weave your own pretty Profilio?",
+    doriWhisper: "Your story awaits!",
+    storyTitle: "Every little thing you are, in one magical place.",
     storySubtitle:
-      "All-ages, family-safe, zero ads, and free to start with Google Sign-In or your custom @username.",
-    glowGradient: "from-purple-600 to-pink-500",
+      "Zero ad trackers, fast setup, and free to start with Google Sign-In or your custom @username.",
+    glowGradient: "from-[#65508D] to-[#E9C77B]",
     orbYPercent: 90,
     offsetX: 0,
   },
 ];
 
-const FEATURED_STORY_THEMES: PageThemeKey[] = [
+const ALL_TEN_THEMES: PageThemeKey[] = [
   "anime",
   "creator",
   "blush",
@@ -129,7 +138,6 @@ export function MagicDoriStory({
   const current = CHAPTERS[chapterIndex >= 0 ? chapterIndex : 0];
   const themeMeta = PAGE_THEMES[activeTheme] || PAGE_THEMES.lavender;
 
-  // Gently glide down the waving dori and "click" open chapters / themes automatically until user interacts
   useEffect(() => {
     if (!autoPlay) return;
     const id = setInterval(() => {
@@ -142,19 +150,18 @@ export function MagicDoriStory({
         return next.key;
       });
       setClickBurstKey((k) => k + 1);
-    }, 4600);
+    }, 5000);
     return () => clearInterval(id);
   }, [autoPlay, onSelectTheme]);
 
-  // While watching Chapter 2 in auto-tour, cycle through two cute themes midway
   useEffect(() => {
     if (!autoPlay || activeChapter !== "themes") return;
     const t = setTimeout(() => {
-      const idx = FEATURED_STORY_THEMES.indexOf(activeTheme);
-      const nextTheme = FEATURED_STORY_THEMES[(idx + 1) % 4];
+      const idx = ALL_TEN_THEMES.indexOf(activeTheme);
+      const nextTheme = ALL_TEN_THEMES[(idx + 1) % 4];
       onSelectTheme(nextTheme);
       setClickBurstKey((k) => k + 1);
-    }, 2200);
+    }, 2400);
     return () => clearTimeout(t);
   }, [autoPlay, activeChapter, activeTheme, onSelectTheme]);
 
@@ -174,24 +181,24 @@ export function MagicDoriStory({
   return (
     <section
       id="magic-story"
-      className="pt-12 pb-4 relative"
-      aria-label="Interactive Profilio Story Dori"
+      className="pt-14 pb-6 relative scroll-mt-20"
+      aria-label="Enchanted Waving Dori & Interactive Storybook"
     >
-      {/* Story Header */}
-      <div className="text-center max-w-2xl mx-auto mb-7 space-y-2.5">
+      {/* Storybook Header */}
+      <div className="text-center max-w-2xl mx-auto mb-8 space-y-2.5">
         <div className="inline-flex flex-wrap items-center justify-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-950/70 dark:to-pink-950/60 border border-purple-200/80 dark:border-purple-700/50 text-purple-700 dark:text-purple-200 text-xs font-extrabold shadow-xs">
-            <Wand2 className="h-3.5 w-3.5 text-pink-500 animate-sparkle" />
-            <span>The Enchanted Dori · Interactive Story</span>
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/80 dark:bg-[#272044]/85 backdrop-blur-xl border border-[#E9C77B]/50 text-[#65508D] dark:text-[#E9C77B] text-xs font-extrabold shadow-xs">
+            <Wand2 className="h-3.5 w-3.5 text-[#E9C77B] animate-sparkle" />
+            <span>Enchanted Guide · The Waving Dori</span>
           </span>
           <button
             type="button"
             onClick={() => setAutoPlay((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/10 border border-purple-200/80 dark:border-white/15 text-xs font-extrabold hover:scale-105 transition cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-[#272044]/85 border border-[#BBA8FF]/40 text-xs font-extrabold hover:scale-105 transition cursor-pointer shadow-xs text-[#65508D] dark:text-[#F6F0FF]"
           >
             {autoPlay ? (
               <>
-                <Pause className="h-3 w-3 text-pink-500" />
+                <Pause className="h-3 w-3 text-[#F5BFD4]" />
                 <span>Auto-Glide On</span>
               </>
             ) : (
@@ -203,21 +210,20 @@ export function MagicDoriStory({
           </button>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
-          Follow the{" "}
-          <span className="font-script text-4xl sm:text-5xl text-pink-500">waving</span>{" "}
-          magic ribbon{" "}
-          <span className="font-editorial italic text-purple-700 dark:text-purple-300">
-            down your story
-          </span>
+        <h2 className="text-3xl sm:text-4xl font-black tracking-tight font-editorial italic text-[#231942] dark:text-[#F6F0FF]">
+          Open the{" "}
+          <span className="font-script not-italic text-4xl sm:text-5xl text-[#65508D] dark:text-[#E9C77B]">
+            enchanted
+          </span>{" "}
+          storybook with Dori
         </h2>
         <p className="font-cute text-sm sm:text-base text-muted-foreground font-semibold">
-          Watch the glowing starlight glide down the <em className="not-italic text-foreground font-bold">dori</em>—or tap any floating charm to bloom open a big cute pop-up card!
+          Follow the luminous golden-lavender ribbon as it turns each pearl page—or click any charm to jump straight to that chapter.
         </p>
       </div>
 
-      {/* Mobile Horizontal Waving Ribbon Pills */}
-      <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-4 mb-4 px-1">
+      {/* Mobile Horizontal Ribbon Charms */}
+      <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-4 mb-3 px-1">
         {CHAPTERS.map((chap) => {
           const active = chap.key === activeChapter;
           return (
@@ -225,10 +231,10 @@ export function MagicDoriStory({
               key={chap.key}
               type="button"
               onClick={() => pickChapter(chap.key)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
                 active
-                  ? `bg-gradient-to-r ${chap.glowGradient} text-white border-transparent shadow-lg scale-105`
-                  : "bg-white/85 dark:bg-white/10 text-foreground border-purple-200/70 dark:border-white/10"
+                  ? `bg-gradient-to-r ${chap.glowGradient} text-white border-white/70 shadow-lg scale-105`
+                  : "bg-white/85 dark:bg-[#272044]/85 text-[#231942] dark:text-[#F6F0FF] border-[#BBA8FF]/40"
               }`}
             >
               <span>{chap.emoji}</span>
@@ -238,11 +244,9 @@ export function MagicDoriStory({
         })}
       </div>
 
-      {/* Desktop Waving Vertical Dori + Big Story Pop-up Stage */}
       <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-        {/* Left: Waving Dori SVG Pipeline & Clickable Charms */}
-        <div className="hidden lg:flex lg:col-span-5 relative h-[470px] items-center justify-center select-none">
-          {/* Animated Waving SVG Ribbon / Dori */}
+        {/* Left: Enchanted Waving Dori Character & Starlight Ribbon */}
+        <div className="hidden lg:flex lg:col-span-5 relative h-[480px] items-center justify-center select-none">
           <svg
             viewBox="0 0 220 560"
             className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0"
@@ -250,51 +254,46 @@ export function MagicDoriStory({
           >
             <defs>
               <linearGradient id="doriGlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#a855f7" />
-                <stop offset="35%" stopColor="#ec4899" />
-                <stop offset="70%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#06b6d4" />
+                <stop offset="0%" stopColor="#E9C77B" />
+                <stop offset="35%" stopColor="#F5BFD4" />
+                <stop offset="70%" stopColor="#BBA8FF" />
+                <stop offset="100%" stopColor="#A9D8F5" />
               </linearGradient>
               <filter id="doriSoftBlur" x="-30%" y="-10%" width="160%" height="120%">
-                <feGaussianBlur stdDeviation="6" />
+                <feGaussianBlur stdDeviation="6.5" />
               </filter>
             </defs>
 
-            {/* Soft outer magical aura */}
             <path
               d="M 110 20 C 45 95, 175 160, 110 245 C 45 330, 175 395, 110 530"
               fill="none"
               stroke="url(#doriGlowGrad)"
-              strokeWidth="16"
-              strokeOpacity="0.22"
+              strokeWidth="18"
+              strokeOpacity="0.28"
               strokeLinecap="round"
               filter="url(#doriSoftBlur)"
               className="animate-dori-sway"
             />
-
-            {/* Main waving dori */}
             <path
               d="M 110 20 C 45 95, 175 160, 110 245 C 45 330, 175 395, 110 530"
               fill="none"
               stroke="url(#doriGlowGrad)"
-              strokeWidth="4.5"
+              strokeWidth="5"
               strokeLinecap="round"
               className="animate-dori-sway"
             />
-
-            {/* Flowing sparkle dashes gliding down the dori */}
             <path
               d="M 110 20 C 45 95, 175 160, 110 245 C 45 330, 175 395, 110 530"
               fill="none"
-              stroke="#ffffff"
-              strokeWidth="2.5"
-              strokeOpacity="0.85"
+              stroke="#FFFDFB"
+              strokeWidth="2.4"
+              strokeOpacity="0.9"
               strokeLinecap="round"
               className="animate-dori-flow"
             />
           </svg>
 
-          {/* Moving Magical Aura Ripple behind the active charm node */}
+          {/* Moving Aura Ripple Behind Active Charm */}
           <div
             className="absolute left-1/2 pointer-events-none transition-all duration-700 ease-out z-10"
             style={{
@@ -302,7 +301,7 @@ export function MagicDoriStory({
               transform: `translate(calc(-50% + ${current.offsetX}px), -50%)`,
             }}
           >
-            <div className="relative w-24 h-14 flex items-center justify-center">
+            <div className="relative w-28 h-14 flex items-center justify-center">
               <span
                 key={clickBurstKey}
                 className={`absolute inset-0 rounded-full bg-gradient-to-r ${current.glowGradient} opacity-45 blur-md animate-charm-ripple`}
@@ -310,7 +309,7 @@ export function MagicDoriStory({
             </div>
           </div>
 
-          {/* 5 Interactive Charm Nodes pinned cleanly above the waving ribbon */}
+          {/* 5 Interactive Dori Charm Nodes */}
           <div className="relative z-20 w-full h-full">
             {CHAPTERS.map((chap) => {
               const isActive = chap.key === activeChapter;
@@ -325,15 +324,16 @@ export function MagicDoriStory({
                   }}
                   className={`absolute left-1/2 group flex items-center gap-3 px-4 py-2 rounded-full border backdrop-blur-xl transition-all duration-300 cursor-pointer ${
                     isActive
-                      ? `bg-gradient-to-r ${chap.glowGradient} text-white border-white/90 shadow-xl shadow-purple-500/25 scale-105 z-30`
-                      : "bg-white/95 dark:bg-[#1b142f]/95 text-foreground border-purple-200/80 dark:border-purple-700/50 shadow-md hover:scale-105 hover:border-pink-400"
+                      ? `bg-gradient-to-r ${chap.glowGradient} text-white border-[#FFFDFB]/90 shadow-[0_12px_32px_rgba(101,80,141,0.3)] scale-105 z-30`
+                      : "bg-white/85 dark:bg-[#272044]/90 text-[#231942] dark:text-[#F6F0FF] border-white/85 dark:border-[#BBA8FF]/30 shadow-md hover:scale-105 hover:border-[#E9C77B]"
                   }`}
                 >
+                  {/* Cute Dori Avatar Face on Active Node */}
                   <span
                     className={`relative w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0 ${
                       isActive
-                        ? "bg-white/25 ring-2 ring-white/80"
-                        : "bg-purple-100/80 dark:bg-purple-900/50"
+                        ? "bg-white/25 ring-2 ring-[#FFFDFB]/85"
+                        : "bg-[#DCCBFF]/60 dark:bg-[#39315F]"
                     }`}
                   >
                     {chap.emoji}
@@ -347,6 +347,11 @@ export function MagicDoriStory({
                       {chap.step}
                     </p>
                     <p className="text-xs font-black whitespace-nowrap">{chap.charmTitle}</p>
+                    {isActive && (
+                      <p className="text-[10px] font-script text-[#FFFDFB]/95 leading-none mt-0.5">
+                        {chap.doriWhisper}
+                      </p>
+                    )}
                   </div>
                 </button>
               );
@@ -354,260 +359,276 @@ export function MagicDoriStory({
           </div>
         </div>
 
-        {/* Right: Big Cute Storybook Pop-up Stage */}
+        {/* Right: Unfolding 3D Enchanted Storybook */}
         <div className="lg:col-span-7">
-          <div
-            key={`${activeChapter}-${activeChapter === "themes" ? activeTheme : "static"}`}
-            className="animate-story-bloom relative rounded-[2.4rem] border-2 border-white/90 dark:border-purple-700/50 bg-white/90 dark:bg-[#19122b]/95 backdrop-blur-xl p-6 sm:p-8 shadow-2xl shadow-purple-500/15 overflow-hidden"
-          >
-            {/* Floating fairy sparkles inside pop-up */}
-            <Sparkles className="absolute top-5 right-6 h-5 w-5 text-pink-400/70 animate-sparkle pointer-events-none" />
-            <Heart className="absolute bottom-5 right-7 h-4 w-4 text-purple-400/60 fill-current animate-fairy-bob pointer-events-none" />
+          {/* Outer Engraved Golden Hardcover Frame */}
+          <div className="rounded-[2.6rem] p-2 sm:p-2.5 bg-gradient-to-br from-[#E9C77B] via-[#65508D] to-[#E9C77B] shadow-[0_24px_65px_rgba(101,80,141,0.28)]">
+            <div
+              key={`${activeChapter}-${activeChapter === "themes" ? activeTheme : "static"}`}
+              className="animate-page-turn relative rounded-[2.2rem] border border-[#E9C77B]/50 bg-[#FFFDFB]/95 dark:bg-[#191432]/95 backdrop-blur-xl p-6 sm:p-8 shadow-inner overflow-hidden"
+            >
+              {/* Soft Spine Fold & Rune Accents */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#E9C77B]/18 via-transparent to-transparent"
+              />
+              <Sparkles className="absolute top-5 right-6 h-5 w-5 text-[#E9C77B] animate-sparkle pointer-events-none" />
+              <Heart className="absolute bottom-5 right-7 h-4 w-4 text-[#F5BFD4] fill-current animate-fairy-bob pointer-events-none" />
 
-            {/* Chapter Badge + Title */}
-            <div className="space-y-2.5 mb-6 pr-8">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r ${current.glowGradient} text-white text-xs font-extrabold shadow-sm`}
-              >
-                <span>{current.emoji}</span>
-                <span>
-                  {current.step} · {current.charmTitle}
-                </span>
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug font-cute">
-                {current.storyTitle}
-              </h3>
-              <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                {current.storySubtitle}
-              </p>
-            </div>
+              {/* Chapter Badge & Heading */}
+              <div className="space-y-2 mb-5 pr-8">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r ${current.glowGradient} text-white text-xs font-extrabold shadow-sm`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>
+                      {current.step} · {current.charmTitle}
+                    </span>
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug font-editorial italic text-[#231942] dark:text-[#F6F0FF]">
+                  {current.storyTitle}
+                </h3>
+                <p className="text-sm text-muted-foreground font-cute font-semibold leading-relaxed">
+                  {current.storySubtitle}
+                </p>
+              </div>
 
-            {/* Interactive Pop-up Content Per Chapter */}
-            {activeChapter === "links" && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {[
-                    { name: "YouTube", emoji: "📺", sub: "1-Tap Open", color: "from-red-500 to-rose-500" },
-                    { name: "Instagram", emoji: "📸", sub: "Instant Copy", color: "from-pink-500 to-purple-500" },
-                    { name: "GitHub", emoji: "💻", sub: "Moving Order", color: "from-slate-700 to-slate-900" },
-                    { name: "Website", emoji: "🌐", sub: "Auto Favicon", color: "from-sky-500 to-indigo-500" },
-                  ].map((card, i) => (
-                    <div
-                      key={card.name}
-                      style={{ animationDelay: `${i * 0.15}s` }}
-                      className="animate-fairy-bob rounded-2xl border border-purple-200/70 dark:border-white/10 bg-gradient-to-br from-purple-50/80 to-pink-50/80 dark:from-white/5 dark:to-white/10 p-3.5 text-center shadow-xs"
+              {/* Chapter Content */}
+              {activeChapter === "links" && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {[
+                      { name: "1-Tap Open & Copy", badge: "Copy All", icon: Copy, tone: "from-[#65508D] to-[#BBA8FF]" },
+                      { name: "Context Profiles", badge: "Work / Social", icon: Globe, tone: "from-[#F5BFD4] to-[#65508D]" },
+                      { name: "Temp Event Links", badge: "Auto Expire", icon: Clock, tone: "from-[#E9C77B] to-amber-500" },
+                      { name: "Link Health Check", badge: "Auto Favicon", icon: ShieldCheck, tone: "from-emerald-500 to-teal-500" },
+                    ].map((card, i) => {
+                      const Icon = card.icon;
+                      return (
+                        <div
+                          key={card.name}
+                          style={{ animationDelay: `${i * 0.14}s` }}
+                          className="animate-fairy-bob rounded-2xl border border-[#DCCBFF]/70 dark:border-[#BBA8FF]/20 bg-gradient-to-br from-[#FFE5F0]/55 to-[#DCCBFF]/35 dark:from-white/5 dark:to-white/10 p-3 text-center shadow-xs"
+                        >
+                          <div
+                            className={`w-9 h-9 rounded-xl bg-gradient-to-br ${card.tone} text-white flex items-center justify-center mx-auto mb-2 shadow-sm`}
+                          >
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <p className="text-xs font-black text-[#231942] dark:text-white">{card.name}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground">{card.badge}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E9C77B]/45 bg-[#FFE5F0]/45 dark:bg-[#272044]/65 p-4">
+                    <div className="text-xs font-bold text-[#65508D] dark:text-[#F6F0FF]">
+                      Test the Copy Magic spell right here on Alice&apos;s sample links:
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onCopyAllDemo}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white text-xs font-extrabold shadow-md hover:scale-105 active:scale-95 transition cursor-pointer"
                     >
-                      <div
-                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${card.color} text-white flex items-center justify-center text-lg mx-auto mb-2 shadow-sm`}
-                      >
-                        {card.emoji}
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy All Demo Links ✨</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeChapter === "themes" && (
+                <div className="space-y-4">
+                  {/* Active Kingdom Portal Banner */}
+                  <div
+                    className="relative rounded-3xl overflow-hidden border-2 border-[#E9C77B]/50 p-5 text-white bg-cover bg-center shadow-lg transition-all duration-500"
+                    style={{ backgroundImage: `url(${themeMeta.bgImage})` }}
+                  >
+                    <div className={`absolute inset-0 ${themeMeta.overlayClass}`} />
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-black/30 backdrop-blur-md p-4 border border-white/25">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold mb-1">
+                          <Palette className="h-3 w-3" /> Active Enchanted Kingdom
+                        </span>
+                        <h4 className="text-xl font-black">
+                          {themeMeta.emoji} {themeMeta.label}
+                        </h4>
+                        <p className="text-xs text-white/85 font-semibold">{themeMeta.vibe}</p>
                       </div>
-                      <p className="text-xs font-black">{card.name}</p>
-                      <p className="text-[10px] font-bold text-muted-foreground">{card.sub}</p>
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#65508D] text-xs font-black shadow-sm shrink-0">
+                        <Sparkles className="h-3.5 w-3.5 text-[#E9C77B]" />
+                        Synced Live ↑
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* All 10 Theme Portals with Full Readable Names */}
+                  <div className="flex flex-wrap gap-2">
+                    {ALL_TEN_THEMES.map((tKey) => {
+                      const t = PAGE_THEMES[tKey];
+                      const selected = activeTheme === tKey;
+                      return (
+                        <button
+                          key={tKey}
+                          type="button"
+                          onClick={() => pickThemeFromStory(tKey)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-left transition-all cursor-pointer ${
+                            selected
+                              ? "border-[#E9C77B] bg-[#DCCBFF]/75 dark:bg-[#39315F] shadow-sm scale-105 ring-2 ring-[#E9C77B]/40"
+                              : "border-[#DCCBFF]/80 dark:border-white/15 bg-white/85 dark:bg-white/5 hover:border-[#F5BFD4] hover:scale-[1.03]"
+                          }`}
+                        >
+                          <span
+                            className={`w-5 h-5 rounded-full bg-gradient-to-br ${t.swatch} flex items-center justify-center text-[11px] shrink-0`}
+                          >
+                            {t.emoji}
+                          </span>
+                          <span className="text-[11px] font-extrabold whitespace-nowrap text-[#231942] dark:text-[#F6F0FF]">
+                            {t.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {activeChapter === "vault" && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex rounded-full border p-1 bg-secondary/60">
+                      <button
+                        type="button"
+                        onClick={() => setVaultDemoLocked(true)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                          vaultDemoLocked ? "bg-amber-500 text-white shadow-xs" : "text-muted-foreground"
+                        }`}
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        <span>Private + Vault</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVaultDemoLocked(false)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                          !vaultDemoLocked ? "bg-emerald-500 text-white shadow-xs" : "text-muted-foreground"
+                        }`}
+                      >
+                        <Globe className="h-3.5 w-3.5" />
+                        <span>Public Mode</span>
+                      </button>
+                    </div>
+                    <a
+                      href="#vault-locket"
+                      className="text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:underline"
+                    >
+                      Open 3D Locket Below ↓
+                    </a>
+                  </div>
+
+                  {vaultDemoLocked ? (
+                    <div className="grid sm:grid-cols-3 gap-2.5">
+                      {[
+                        { title: "Signature PNG", desc: "Preview & copy as PNG anytime" },
+                        { title: "PAN & ID Card", desc: "Owner-only private locker" },
+                        { title: "Friend ?key= Portal", desc: "No expiry, 24h, 7d or 30d" },
+                      ].map((v) => (
+                        <div
+                          key={v.title}
+                          className="rounded-2xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/75 dark:bg-amber-950/30 p-3.5 space-y-1"
+                        >
+                          <p className="text-xs font-black">{v.title}</p>
+                          <p className="text-[11px] text-muted-foreground font-medium">{v.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-700/50 bg-emerald-50/70 dark:bg-emerald-950/25 p-4 flex items-center gap-3">
+                      <FolderLock className="h-8 w-8 text-emerald-600 shrink-0" />
+                      <div className="text-xs leading-relaxed">
+                        <strong>Public Linktree active — Personal Vault stays hidden!</strong> Visitors only see your public links while your documents stay strictly owner-only.
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeChapter === "live" && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { label: "YouTube", value: "48.2K Subs", badge: "Data API v3", tone: "border-rose-200/80 bg-rose-50/70 dark:bg-rose-950/25" },
+                    { label: "GitHub", value: "26.2K", badge: "Auto Sync", tone: "border-slate-200/80 bg-slate-50/70 dark:bg-white/5" },
+                    { label: "Reddit", value: "Karma Live", badge: "Zero Key", tone: "border-orange-200/80 bg-orange-50/70 dark:bg-orange-950/25" },
+                    { label: "Instagram", value: "Creator Stats", badge: "Token / Manual", tone: "border-pink-200/80 bg-pink-50/70 dark:bg-pink-950/25" },
+                  ].map((stat, idx) => (
+                    <div
+                      key={stat.label}
+                      style={{ animationDelay: `${idx * 0.2}s` }}
+                      className={`animate-fairy-bob rounded-2xl border p-3.5 text-center space-y-1 ${stat.tone}`}
+                    >
+                      <p className="text-xs font-black">{stat.label}</p>
+                      <p className="text-sm font-black text-[#65508D] dark:text-[#E9C77B]">
+                        {stat.value}
+                      </p>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                        <Radio className="h-2.5 w-2.5 animate-pulse" />
+                        {stat.badge}
+                      </span>
                     </div>
                   ))}
                 </div>
+              )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-200/80 dark:border-purple-800/50 bg-purple-50/70 dark:bg-purple-950/30 p-4">
-                  <div className="text-xs font-bold">
-                    <span className="text-purple-700 dark:text-purple-200">Try the magic right here:</span>{" "}
-                    <span className="text-muted-foreground">Copy all demo links with one sparkle tap!</span>
+              {activeChapter === "start" && (
+                <div className="rounded-3xl bg-gradient-to-r from-[#DCCBFF]/40 via-[#FFE5F0]/50 to-[#E9C77B]/25 dark:from-[#272044] dark:to-[#39315F] border border-[#E9C77B]/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-black">Your enchanted hub takes 10 seconds ✨</p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Sign up with Google or create your custom handle—Public or Private!
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onCopyAllDemo}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-extrabold shadow-md hover:scale-105 active:scale-95 transition cursor-pointer"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copy All Demo Links ✨</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {activeChapter === "themes" && (
-              <div className="space-y-4">
-                {/* Active Illustrated Theme Pop-up Banner */}
-                <div
-                  className="relative rounded-3xl overflow-hidden border-2 border-white/90 dark:border-purple-600/40 p-5 text-white bg-cover bg-center shadow-lg transition-all duration-500"
-                  style={{ backgroundImage: `url(${themeMeta.bgImage})` }}
-                >
-                  <div className={`absolute inset-0 ${themeMeta.overlayClass}`} />
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-black/30 backdrop-blur-md p-4 border border-white/25">
-                    <div>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold mb-1">
-                        <Palette className="h-3 w-3" /> Active Storybook World
-                      </span>
-                      <h4 className="text-xl font-black">
-                        {themeMeta.emoji} {themeMeta.label}
-                      </h4>
-                      <p className="text-xs text-white/85 font-semibold">{themeMeta.vibe}</p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-purple-700 text-xs font-black shadow-sm shrink-0">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Synced with Phone ↑
-                    </span>
-                  </div>
-                </div>
-
-                {/* Clickable Big Theme Pop-up Chips (full readable names) */}
-                <div className="flex flex-wrap gap-2">
-                  {FEATURED_STORY_THEMES.map((tKey) => {
-                    const t = PAGE_THEMES[tKey];
-                    const selected = activeTheme === tKey;
-                    return (
-                      <button
-                        key={tKey}
-                        type="button"
-                        onClick={() => pickThemeFromStory(tKey)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-left transition-all cursor-pointer ${
-                          selected
-                            ? "border-purple-600 bg-purple-100/95 dark:bg-purple-900/60 shadow-sm scale-105"
-                            : "border-purple-200/70 dark:border-white/10 bg-white/80 dark:bg-white/5 hover:border-pink-400 hover:scale-[1.03]"
-                        }`}
-                      >
-                        <span
-                          className={`w-5 h-5 rounded-full bg-gradient-to-br ${t.swatch} flex items-center justify-center text-[11px] shrink-0`}
-                        >
-                          {t.emoji}
-                        </span>
-                        <span className="text-[11px] font-extrabold whitespace-nowrap">{t.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {activeChapter === "vault" && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex rounded-full border p-1 bg-secondary/60">
-                    <button
-                      type="button"
-                      onClick={() => setVaultDemoLocked(true)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
-                        vaultDemoLocked ? "bg-amber-500 text-white shadow-xs" : "text-muted-foreground"
-                      }`}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Link
+                      href={isAuthenticated ? "/dashboard" : "/register"}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#65508D] to-[#BBA8FF] text-white text-xs font-extrabold shadow-md hover:scale-105 transition"
                     >
-                      <Lock className="h-3.5 w-3.5" />
-                      <span>Private + Vault</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setVaultDemoLocked(false)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
-                        !vaultDemoLocked ? "bg-emerald-500 text-white shadow-xs" : "text-muted-foreground"
-                      }`}
+                      <span>{isAuthenticated ? "Open Studio" : "Create Your Magical Space"}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href="/sample/alice_morgan"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border bg-card text-xs font-extrabold hover:bg-secondary transition"
                     >
-                      <Globe className="h-3.5 w-3.5" />
-                      <span>Public Mode</span>
-                    </button>
+                      <span>Explore Sample</span>
+                    </Link>
                   </div>
-                  <span className="text-[11px] font-bold text-muted-foreground">
-                    Switch anytime in Settings!
-                  </span>
                 </div>
+              )}
 
-                {vaultDemoLocked ? (
-                  <div className="grid sm:grid-cols-3 gap-2.5">
-                    {[
-                      { icon: "✍️", title: "Signature PNG", desc: "Copy or download in 1 tap" },
-                      { icon: "🪪", title: "PAN & ID Card", desc: "Owner-only private locker" },
-                      { icon: "🔑", title: "Friend ?key= Link", desc: "Expire in 24h / 7d / 30d" },
-                    ].map((v) => (
-                      <div
-                        key={v.title}
-                        className="rounded-2xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/75 dark:bg-amber-950/30 p-3.5 space-y-1"
-                      >
-                        <div className="text-xl">{v.icon}</div>
-                        <p className="text-xs font-black">{v.title}</p>
-                        <p className="text-[11px] text-muted-foreground font-medium">{v.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-emerald-300/70 dark:border-emerald-700/50 bg-emerald-50/70 dark:bg-emerald-950/25 p-4 flex items-center gap-3">
-                    <FolderLock className="h-8 w-8 text-emerald-600 shrink-0" />
-                    <div className="text-xs leading-relaxed">
-                      <strong>Public Linktree active — Personal Vault stays hidden!</strong> Visitors can open &amp; copy your public links, while your Signatures, PAN Card, and IDs remain strictly owner-only.
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeChapter === "live" && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { emoji: "📺", label: "YouTube", value: "48.2K Subs", badge: "+Live API", tone: "border-red-200/80 bg-red-50/70 dark:bg-red-950/25" },
-                  { emoji: "💻", label: "GitHub", value: "26.2K", badge: "Auto Sync", tone: "border-slate-200/80 bg-slate-50/70 dark:bg-white/5" },
-                  { emoji: "🟠", label: "Reddit", value: "Live Karma", badge: "Zero Key", tone: "border-orange-200/80 bg-orange-50/70 dark:bg-orange-950/25" },
-                  { emoji: "📸", label: "Instagram", value: "Creator Stats", badge: "Token / Manual", tone: "border-pink-200/80 bg-pink-50/70 dark:bg-pink-950/25" },
-                ].map((stat, idx) => (
-                  <div
-                    key={stat.label}
-                    style={{ animationDelay: `${idx * 0.2}s` }}
-                    className={`animate-fairy-bob rounded-2xl border p-3.5 text-center space-y-1 ${stat.tone}`}
-                  >
-                    <div className="text-2xl">{stat.emoji}</div>
-                    <p className="text-xs font-black">{stat.label}</p>
-                    <p className="text-sm font-black text-primary">{stat.value}</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
-                      <Radio className="h-2.5 w-2.5 animate-pulse" />
-                      {stat.badge}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeChapter === "start" && (
-              <div className="rounded-3xl bg-gradient-to-r from-violet-600/10 via-fuchsia-500/10 to-pink-500/10 border border-purple-200/80 dark:border-purple-700/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-sm font-black">Your enchanted hub takes 10 seconds to create ✨</p>
-                  <p className="text-xs text-muted-foreground font-medium">
-                    Choose Public or Private right at signup, or explore sample creator pages first.
-                  </p>
+              {/* Storybook Page Dots */}
+              <div className="mt-6 pt-4 border-t border-[#DCCBFF]/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5">
+                  {CHAPTERS.map((chap) => (
+                    <button
+                      key={chap.key}
+                      type="button"
+                      onClick={() => pickChapter(chap.key)}
+                      aria-label={chap.charmTitle}
+                      className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                        chap.key === activeChapter
+                          ? `w-8 bg-gradient-to-r ${chap.glowGradient}`
+                          : "w-2.5 bg-[#DCCBFF] dark:bg-white/20 hover:bg-[#E9C77B]"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Link
-                    href={isAuthenticated ? "/dashboard" : "/register"}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 text-white text-xs font-extrabold shadow-md hover:scale-105 transition"
-                  >
-                    <span>{isAuthenticated ? "Open Studio" : "Create Free"}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  <a
-                    href="#other-people"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border bg-card text-xs font-extrabold hover:bg-secondary transition"
-                  >
-                    <span>See Worlds 🌸</span>
-                  </a>
-                </div>
+                <span className="text-[11px] font-bold text-muted-foreground">
+                  Tap any charm on the waving dori to turn pages ✨
+                </span>
               </div>
-            )}
-
-            {/* Cute Chapter Step Dots at Bottom of Pop-up */}
-            <div className="mt-6 pt-4 border-t border-purple-200/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5">
-                {CHAPTERS.map((chap) => (
-                  <button
-                    key={chap.key}
-                    type="button"
-                    onClick={() => pickChapter(chap.key)}
-                    aria-label={chap.charmTitle}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      chap.key === activeChapter
-                        ? `w-8 bg-gradient-to-r ${chap.glowGradient}`
-                        : "w-2.5 bg-purple-200 dark:bg-white/20 hover:bg-pink-400"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] font-bold text-muted-foreground">
-                Tap any charm on the waving dori to jump chapters ✨
-              </span>
             </div>
           </div>
         </div>

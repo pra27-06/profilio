@@ -313,6 +313,58 @@
   }
 }
 
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes pageTurn {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-12deg) translateX(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0px) scale(1);
+  }
+}
+
+@keyframes crystalOrbit {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0px, -11px, 14px) rotate(1.5deg);
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -32px))) scale(1.15);
+  }
+}
+
+@keyframes keyTurnUnlock {
+  0% {
+    transform: translateX(-14px) rotate(-16deg) scale(0.95);
+  }
+  55% {
+    transform: translateX(0px) rotate(0deg) scale(1.06);
+  }
+  100% {
+    transform: translateX(0px) rotate(22deg) scale(1);
+  }
+}
+
 .animate-dori-flow {
   stroke-dasharray: 16 14;
   animation: doriFlow 3.4s linear infinite;
@@ -326,12 +378,29 @@
   animation: storyBloom 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-page-turn {
+  transform-origin: left center;
+  animation: pageTurn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-charm-ripple {
   animation: charmRipple 2.2s ease-out infinite;
 }
 
 .animate-fairy-bob {
   animation: fairyBob 4.2s ease-in-out infinite;
+}
+
+.animate-crystal-orbit {
+  animation: crystalOrbit 5.8s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.6s ease-in-out infinite;
+}
+
+.animate-key-unlock {
+  animation: keyTurnUnlock 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -345,8 +414,12 @@
   .animate-dori-flow,
   .animate-dori-sway,
   .animate-story-bloom,
+  .animate-page-turn,
   .animate-charm-ripple,
-  .animate-fairy-bob {
+  .animate-fairy-bob,
+  .animate-crystal-orbit,
+  .animate-shimmer-sweep,
+  .animate-key-unlock {
     animation: none !important;
   }
 }

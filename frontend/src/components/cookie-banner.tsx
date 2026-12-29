@@ -46,7 +46,7 @@ export function CookieBanner() {
           <div className="flex items-center justify-between gap-2">
             <p className="font-bold text-xs uppercase tracking-wider text-purple-600 dark:text-purple-300 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Privacy-First · Family-Safe
+              Privacy-First Storage
             </p>
             <button
               type="button"
@@ -58,7 +58,7 @@ export function CookieBanner() {
             </button>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Profilio uses only essential browser storage for your sign-in session, theme preference, and sync prompt state—never ad trackers or third-party cookies. Suitable for all ages.
+            Profilio uses only essential browser storage for your sign-in session, theme preference, and sync prompt state—never ad trackers or third-party cookies.
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-3 text-[11px] font-semibold text-muted-foreground">
