@@ -82,10 +82,10 @@ export function EnchantedVaultLocket({
         </p>
       </div>
 
-      <div className="rounded-[2.4rem] border border-white/85 dark:border-[#E9C77B]/30 bg-white/70 dark:bg-[#272044]/65 backdrop-blur-xl shadow-[0_24px_65px_rgba(101,80,141,0.18)] p-6 sm:p-9 grid lg:grid-cols-12 gap-8 items-center">
+      <div className="rounded-[2rem] sm:rounded-[2.4rem] border border-white/85 dark:border-[#E9C77B]/30 bg-white/75 dark:bg-[#272044]/70 backdrop-blur-xl shadow-[0_24px_65px_rgba(101,80,141,0.18)] p-4 sm:p-9 grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Left: Enchanted Locket & Golden Key Chamber */}
-        <div className="lg:col-span-5 flex flex-col items-center text-center space-y-5">
-          <div className="relative w-64 h-64 rounded-full border-2 border-[#E9C77B]/55 bg-gradient-to-br from-[#FFFDFB]/85 via-[#FFE5F0]/75 to-[#DCCBFF]/70 dark:from-[#111025]/90 dark:via-[#272044]/85 dark:to-[#39315F]/85 flex items-center justify-center shadow-[0_0_50px_rgba(233,199,123,0.28)] overflow-hidden">
+        <div className="min-w-0 lg:col-span-5 flex flex-col items-center text-center space-y-4">
+          <div className="relative w-52 h-52 sm:w-64 sm:h-64 rounded-full border-2 border-[#E9C77B]/55 bg-gradient-to-br from-[#FFFDFB]/85 via-[#FFE5F0]/75 to-[#DCCBFF]/70 dark:from-[#111025]/90 dark:via-[#272044]/85 dark:to-[#39315F]/85 flex items-center justify-center shadow-[0_0_50px_rgba(233,199,123,0.28)] overflow-hidden">
             {/* Ambient Chamber Aura */}
             <div
               className={`absolute inset-4 rounded-full transition-all duration-700 blur-2xl ${
@@ -140,32 +140,32 @@ export function EnchantedVaultLocket({
         </div>
 
         {/* Right: Vault & Expiring Friend Key Tabs */}
-        <div className="lg:col-span-7 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-full border p-1 bg-white/80 dark:bg-[#111025]/70">
+        <div className="min-w-0 lg:col-span-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full border p-1 bg-white/85 dark:bg-[#111025]/70 max-w-full">
               <button
                 type="button"
                 onClick={() => setTab("vault")}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold cursor-pointer transition ${
                   tab === "vault"
                     ? "bg-gradient-to-r from-[#65508D] to-[#BBA8FF] text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-[#4b3c6b] dark:text-[#DDD6FE] hover:text-foreground"
                 }`}
               >
-                <FolderLock className="h-3.5 w-3.5" />
-                <span>Personal Vault &amp; Snippets</span>
+                <FolderLock className="h-3.5 w-3.5 shrink-0" />
+                <span>Personal Vault</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTab("friendKey")}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold cursor-pointer transition ${
                   tab === "friendKey"
                     ? "bg-gradient-to-r from-[#E9C77B] to-amber-500 text-[#231942] shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-[#4b3c6b] dark:text-[#DDD6FE] hover:text-foreground"
                 }`}
               >
-                <KeyRound className="h-3.5 w-3.5" />
-                <span>Expiring Friend Keys &amp; QR</span>
+                <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                <span>Friend Keys &amp; QR</span>
               </button>
             </div>
 
@@ -187,13 +187,13 @@ export function EnchantedVaultLocket({
             </div>
           ) : tab === "vault" ? (
             <div className="space-y-4 animate-soft-pop">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 {VAULT_PREVIEW_CARDS.map((item) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.label}
-                      className="rounded-2xl border border-white/80 dark:border-white/15 bg-white/85 dark:bg-[#111025]/60 p-3.5 space-y-2 shadow-xs"
+                      className="min-w-0 rounded-2xl border border-white/80 dark:border-white/15 bg-white/85 dark:bg-[#111025]/60 p-3 sm:p-3.5 space-y-2 shadow-xs"
                     >
                       <div className="flex items-center justify-between">
                         <div

@@ -56,6 +56,8 @@ export function AlicePhone3D({
   const [shimmerKey, setShimmerKey] = useState(0);
 
   const activeTheme = PAGE_THEMES[demoTheme] || PAGE_THEMES.lavender;
+  const isDarkPhoneTheme =
+    demoTheme === "gta6" || demoTheme === "doom" || demoTheme === "cyberpunk" || demoTheme === "midnight";
 
   const visibleLinks =
     activeGroup === "all"
@@ -77,10 +79,10 @@ export function AlicePhone3D({
   };
 
   return (
-    <div className="relative flex flex-col items-center w-full">
+    <div className="relative flex flex-col items-center w-full min-w-0">
       {/* Theme Medallions & Public/Private Mode Toggle */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-4 max-w-md z-20">
-        <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 dark:bg-[#272044]/85 backdrop-blur-xl border border-white/80 dark:border-[#BBA8FF]/30 shadow-sm">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4 w-full max-w-md z-20">
+        <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/85 dark:bg-[#272044]/85 backdrop-blur-xl border border-white/80 dark:border-[#BBA8FF]/30 shadow-sm max-w-full">
           {(Object.keys(PAGE_THEMES) as PageThemeKey[]).map((key) => {
             const t = PAGE_THEMES[key];
             return (
@@ -185,16 +187,25 @@ export function AlicePhone3D({
                   >
                     {activeTheme.emoji} @alice_morgan
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span
                       title="Link Health Verified"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold"
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        isDarkPhoneTheme
+                          ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/30"
+                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      }`}
                     >
                       <ShieldCheck className="h-3 w-3" />
                       Active
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold opacity-75">
-                      <Eye className="h-3 w-3" /> {activeTheme.label}
+                    <span
+                      className={`inline-flex items-center gap-1 text-[11px] font-bold truncate ${
+                        isDarkPhoneTheme ? "text-white/90" : "opacity-80"
+                      }`}
+                    >
+                      <Eye className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{activeTheme.label}</span>
                     </span>
                   </div>
                 </div>
@@ -230,8 +241,8 @@ export function AlicePhone3D({
                 </div>
 
                 {/* Context Profile Filter Pills + Copy All */}
-                <div className="flex items-center justify-between gap-1.5 mb-3">
-                  <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+                  <div className="flex items-center gap-1 flex-wrap">
                     {CONTEXT_GROUPS.map((g) => (
                       <button
                         key={g.key}
@@ -240,7 +251,9 @@ export function AlicePhone3D({
                         className={`px-2 py-1 rounded-full text-[10px] font-extrabold transition cursor-pointer shrink-0 ${
                           activeGroup === g.key
                             ? "bg-[#65508D] text-white dark:bg-[#E9C77B] dark:text-[#111025]"
-                            : "bg-black/5 dark:bg-white/10 opacity-75 hover:opacity-100"
+                            : isDarkPhoneTheme
+                            ? "bg-white/15 text-white/90 hover:bg-white/25"
+                            : "bg-black/8 text-slate-800 hover:bg-black/14 dark:bg-white/15 dark:text-white/90"
                         }`}
                       >
                         {g.label}
@@ -275,10 +288,10 @@ export function AlicePhone3D({
                           }
                           setDragIdx(null);
                         }}
-                        className={`flex items-center gap-1.5 rounded-2xl border p-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${p.cardClass}`}
+                        className={`flex items-center gap-1 sm:gap-1.5 rounded-2xl border p-1.5 sm:p-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md min-w-0 ${p.cardClass}`}
                       >
                         {activeGroup === "all" && (
-                          <GripVertical className="h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
+                          <GripVertical className="hidden sm:block h-3.5 w-3.5 text-slate-400 shrink-0 cursor-grab" />
                         )}
                         <a
                           href={item.url}
@@ -287,17 +300,17 @@ export function AlicePhone3D({
                           className="flex-1 min-w-0 flex items-center gap-2 pl-0.5"
                         >
                           <div
-                            className={`w-8 h-8 rounded-xl ${p.badgeBg} flex items-center justify-center shrink-0 shadow-xs`}
+                            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${p.badgeBg} flex items-center justify-center shrink-0 shadow-xs`}
                           >
-                            <PlatformIcon platform={item.platform} className="h-4 w-4 text-white" />
+                            <PlatformIcon platform={item.platform} className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white" />
                           </div>
-                          <div className="min-w-0 text-left">
-                            <div className="flex items-center gap-1">
-                              <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                          <div className="min-w-0 flex-1 text-left">
+                            <div className="flex items-center gap-1 min-w-0">
+                              <p className="text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-white truncate">
                                 {item.title}
                               </p>
                               {item.badgeText && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-white/90 dark:bg-white/15 text-[9px] font-black text-purple-700 dark:text-purple-200 border border-purple-200/70 dark:border-white/10 shrink-0">
+                                <span className="hidden min-[380px]:inline-block px-1.5 py-0.5 rounded-full bg-white/90 dark:bg-white/15 text-[9px] font-black text-purple-700 dark:text-purple-200 border border-purple-200/70 dark:border-white/10 shrink-0">
                                   {item.badgeText}
                                 </span>
                               )}
@@ -317,7 +330,7 @@ export function AlicePhone3D({
                         </a>
 
                         {activeGroup === "all" && (
-                          <div className="flex items-center gap-0.5">
+                          <div className="flex items-center shrink-0">
                             <button
                               type="button"
                               onClick={() => onMoveLink(realIdx, -1)}
@@ -342,7 +355,7 @@ export function AlicePhone3D({
                         <button
                           type="button"
                           onClick={() => onCopyLink(item)}
-                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-all cursor-pointer shrink-0 ${
+                          className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition-all cursor-pointer shrink-0 ${
                             isCopied
                               ? "bg-emerald-500 text-white border-emerald-500"
                               : "bg-white/90 text-slate-700 border-slate-200 hover:bg-white dark:bg-white/15 dark:text-white dark:border-white/20"

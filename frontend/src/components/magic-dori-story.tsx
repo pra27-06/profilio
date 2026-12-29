@@ -65,7 +65,7 @@ const CHAPTERS: StoryChapter[] = [
     storyTitle: "Enter ten enchanted worlds that feel like you!",
     storySubtitle:
       "Click any portal below to weave its colors, illustrated artwork, and sky mood directly into Alice's live 3D phone preview and the magical world around you.",
-    glowGradient: "from-[#9a4673] via-[#7c4d99] to-[#b87d14]",
+    glowGradient: "from-[#65508D] via-[#8b3d9c] to-[#b83280]",
     orbYPercent: 30,
     offsetX: 20,
   },
@@ -208,8 +208,8 @@ export function MagicDoriStory({
         </p>
       </div>
 
-      {/* Mobile Horizontal Ribbon Charms */}
-      <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-4 mb-3 px-1">
+      {/* Mobile Wrapping Ribbon Charms (no ugly native scrollbar) */}
+      <div className="flex lg:hidden flex-wrap items-center justify-center gap-1.5 pb-4 mb-2">
         {CHAPTERS.map((chap) => {
           const active = chap.key === activeChapter;
           return (
@@ -217,9 +217,9 @@ export function MagicDoriStory({
               key={chap.key}
               type="button"
               onClick={() => pickChapter(chap.key)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition-all cursor-pointer ${
                 active
-                  ? `bg-gradient-to-r ${chap.glowGradient} text-white border-white/70 shadow-lg scale-105`
+                  ? `bg-gradient-to-r ${chap.glowGradient} text-white border-white/80 shadow-md`
                   : "bg-white/85 dark:bg-[#272044]/85 text-[#231942] dark:text-[#F6F0FF] border-[#BBA8FF]/40"
               }`}
             >
@@ -232,7 +232,7 @@ export function MagicDoriStory({
 
       <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Left: Enchanted Waving Dori Character & Starlight Ribbon */}
-        <div className="hidden lg:flex lg:col-span-5 relative h-[480px] items-center justify-center select-none">
+        <div className="hidden lg:flex min-w-0 lg:col-span-5 relative h-[480px] items-center justify-center select-none">
           <svg
             viewBox="0 0 220 560"
             className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0"
@@ -346,7 +346,7 @@ export function MagicDoriStory({
         </div>
 
         {/* Right: Unfolding 3D Enchanted Storybook */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           {/* Outer Engraved Golden Hardcover Frame */}
           <div className="rounded-[2.6rem] p-2 sm:p-2.5 bg-gradient-to-br from-[#E9C77B] via-[#65508D] to-[#E9C77B] shadow-[0_24px_65px_rgba(101,80,141,0.28)]">
             <div
@@ -434,7 +434,7 @@ export function MagicDoriStory({
                     style={{ backgroundImage: `url(${themeMeta.bgImage})` }}
                   >
                     <div className={`absolute inset-0 ${themeMeta.overlayClass}`} />
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-black/30 backdrop-blur-md p-4 border border-white/25">
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-black/50 backdrop-blur-md p-4 border border-white/25">
                       <div>
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold mb-1">
                           <Palette className="h-3 w-3" /> Active Enchanted Kingdom

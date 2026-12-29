@@ -246,18 +246,18 @@ export default function Home() {
 
       {/* Floating Navigation Bar */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-white/75 dark:bg-[#111025]/80 backdrop-blur-xl border-b border-white/60 dark:border-[#E9C77B]/20 shadow-sm"
+            ? "bg-white/92 dark:bg-[#111025]/92 backdrop-blur-xl border-b border-white/80 dark:border-[#E9C77B]/20 shadow-sm"
             : "bg-transparent"
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3">
           <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0">
-            <Logo height={36} />
+            <Logo height={30} className="sm:!h-[36px]" />
           </Link>
 
-          <nav className="flex items-center gap-1.5 sm:gap-2.5" aria-label="Primary">
+          <nav className="flex items-center gap-1.5 sm:gap-2.5 shrink-0" aria-label="Primary">
             <a
               href="#magic-story"
               className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold text-[#65508D] dark:text-[#E9C77B] hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
@@ -309,13 +309,13 @@ export default function Home() {
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold text-[#231942] dark:text-[#F6F0FF] hover:bg-white/75 dark:hover:bg-white/10 transition-colors"
+                  className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-extrabold text-[#231942] dark:text-[#F6F0FF] hover:bg-white/75 dark:hover:bg-white/10 transition-colors whitespace-nowrap"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-[#65508D] via-[#BBA8FF] to-[#E9C77B] text-white shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all whitespace-nowrap shrink-0"
                 >
                   <span>Create Free</span>
                   <Sparkles className="h-3.5 w-3.5" />
@@ -327,12 +327,12 @@ export default function Home() {
       </header>
 
       {/* Main Continuous Story Experience */}
-      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-2 sm:pt-4 pb-20">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-2 sm:pt-4 pb-20">
         {/* SECTION 1: Clean Airy Hero on a Pretty Cloud + Alice 3D Interactive Smartphone */}
         <section className="relative py-1 sm:py-3">
           <div className="relative z-20 grid lg:grid-cols-12 gap-8 lg:gap-8 items-start">
             {/* Left Hero Copy + Rich 2x2 Interactive Bento Cards */}
-            <div className="lg:col-span-6 lg:pt-5 animate-soft-pop text-center lg:text-left space-y-4 relative">
+            <div className="lg:col-span-6 min-w-0 lg:pt-5 animate-soft-pop text-center lg:text-left space-y-4 relative">
               {/* Subtle soft mist glow behind Hero typography so text stays crisp against vivid theme illustrations */}
               <div
                 aria-hidden="true"
@@ -422,11 +422,11 @@ export default function Home() {
               )}
 
               {/* Rich 2x2 Interactive Bento Cards Filling the Left Hero Space */}
-              <div className="grid grid-cols-2 gap-3 pt-2 text-left">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-2 text-left">
                 {/* 1. Live Flowing Theme Indicator Card */}
                 <a
                   href="#magic-story"
-                  className="group relative overflow-hidden rounded-2xl border border-white/85 dark:border-[#E9C77B]/35 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                  className="group min-w-0 relative overflow-hidden rounded-2xl border border-white/85 dark:border-[#E9C77B]/35 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#65508D] dark:text-[#E9C77B]">
@@ -451,7 +451,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={copyAllDemo}
-                  className="group text-left rounded-2xl border border-white/85 dark:border-[#BBA8FF]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition cursor-pointer"
+                  className="group min-w-0 text-left rounded-2xl border border-white/85 dark:border-[#BBA8FF]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-pink-600 dark:text-[#F5BFD4]">
@@ -473,7 +473,7 @@ export default function Home() {
                 {/* 3. Private Vault & Documents */}
                 <a
                   href="#vault-locket"
-                  className="group rounded-2xl border border-white/85 dark:border-[#E9C77B]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                  className="group min-w-0 rounded-2xl border border-white/85 dark:border-[#E9C77B]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-[#E9C77B]">
@@ -493,7 +493,7 @@ export default function Home() {
                 {/* 4. Live Growth Sync */}
                 <a
                   href="#growth-observatory"
-                  className="group rounded-2xl border border-white/85 dark:border-[#A9D8F5]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+                  className="group min-w-0 rounded-2xl border border-white/85 dark:border-[#A9D8F5]/30 bg-white/82 dark:bg-[#191432]/82 backdrop-blur-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
@@ -513,7 +513,7 @@ export default function Home() {
             </div>
 
             {/* Right Interactive 3D Floating Smartphone (Alice Morgan Sample Demo) */}
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <AlicePhone3D
                 demoTheme={demoTheme}
                 onSelectTheme={handleManualThemeSelect}
@@ -655,7 +655,7 @@ export default function Home() {
 
         {/* SECTION 7: Final Enchanted Portal CTA */}
         <section className="mt-14">
-          <div className="rounded-[2.5rem] bg-gradient-to-r from-[#65508D] via-[#39315F] to-[#272044] p-8 sm:p-14 text-center text-white border-2 border-[#E9C77B]/45 shadow-[0_28px_70px_rgba(39,32,68,0.4)] relative overflow-hidden">
+          <div className="rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-r from-[#65508D] via-[#39315F] to-[#272044] p-6 sm:p-14 text-center text-white border-2 border-[#E9C77B]/45 shadow-[0_28px_70px_rgba(39,32,68,0.4)] relative overflow-hidden">
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[26rem] h-[26rem] rounded-full bg-[#E9C77B]/15 blur-3xl" />
             <div className="absolute top-6 left-8 opacity-60 animate-sparkle">
               <Sparkles className="h-8 w-8 text-[#E9C77B]" />
